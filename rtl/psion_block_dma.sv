@@ -142,9 +142,8 @@ endfunction
 // ------------------------------------------------- changed-block flags
 reg  [1:0] dirty = 0;
 reg        mapA_q, mapB_q;
-reg        mapA[0:16383];
+reg        mapA[0:16383];     // cleared block by block while a pack is loaded
 reg        mapB[0:16383];
-initial for (n = 0; n < 16384; n = n + 1) begin mapA[n] = 0; mapB[n] = 0; end
 localparam integer QW = $clog2(QUIET_CLKS + 1);
 localparam [QW-1:0] QUIET = QUIET_CLKS[QW-1:0];
 reg [QW-1:0] quiet = 0;
