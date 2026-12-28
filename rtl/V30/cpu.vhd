@@ -651,7 +651,7 @@ begin
       variable strStop           : std_logic;
       variable strEnd            : std_logic;
       variable bitMask           : unsigned(15 downto 0);
-      variable shiftSigned       : signed(16 downto 0);
+      variable shiftSigned        : unsigned(47 downto 0);   -- 31 copies of the sign, value, carry
       variable bcdLow            : unsigned(4 downto 0);
       variable divBad            : std_logic;
    begin
@@ -2426,13 +2426,17 @@ begin
                               end if;
                               
                            when ALU_OP_SAR =>
+                              -- Written out because GHDL 4.1 (Ubuntu) loses the sign of a signed shift_right.
+                              shiftSigned := (others => source1Val(7));
                               if (opsize = 1) then
-                                 shiftSigned := resize(signed(source1Val(7 downto 0)), 16) & '0';
+                                 shiftSigned(8 downto 1)  := source1Val(7 downto 0);
                               else
-                                 shiftSigned := signed(source1Val) & '0';
+                                 shiftSigned := (others => source1Val(15));
+                                 shiftSigned(16 downto 1) := source1Val;
                               end if;
+                              shiftSigned(0) := '0';
                               shiftSigned := shift_right(shiftSigned, shift_clamp(source2Val(7 downto 0)));
-                              result := unsigned(shiftSigned(16 downto 1));
+                              result := shiftSigned(16 downto 1);
                               if (source2Val(7 downto 0) /= 0) then
                                  regs.FlagCar <= shiftSigned(0);
                                  regs.FlagOvf <= '0';
