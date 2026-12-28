@@ -46,6 +46,7 @@ module psion_ssd #(parameter DOOR_CLKS = 32'd7_372_800)   // 200 ms @ 36.864 MHz
 	input             tx_stb,
 	input             rx_stb,
 	output      [7:0] rx_data,      // wire-OR upstream; 0 when idle/deselected
+	output            rx_busy,      // rx_data is still on its way from memory
 
 	// pack storage port (psion_core: sim array / SDRAM region)
 	output reg [23:0] mem_addr,
@@ -128,6 +129,7 @@ end
 
 // ------------------------------------------------------------ frame engine
 reg rd_pending /*verilator public_flat_rd*/;   // Port A read in flight toward rx_out
+assign rx_busy = rd_pending;
 // mem_valid stays high from the previous read until the arbiter has seen the
 // new request, two clocks later when it shares this clock (the MX image).
 reg [1:0] rd_settle;

@@ -137,9 +137,10 @@ module tb_top;
 	endtask
 
 	// F000:0000: count this start in [1000], put the ROM's number in [1002], write
-	// two bytes to the pack at 000100, then count in [1004] and compare for ever.
+	// two bytes to the pack at 000100, read the next six to [1008], then count in
+	// [1004] and compare for ever.
 	task program_rom(input [7:0] id);
-		reg [8*96-1:0] p; integer n;
+		reg [8*160-1:0] p; integer n;
 		begin
 			for (k = 0; k < ROM; k = k + 1) top.hps_io.rom[k] = pat(k, {24'd0, id});
 			p = {
@@ -148,17 +149,22 @@ module tb_top;
 				8'hB8, id, 8'h00, 24'hA30210,                          // mov [1002],id
 				16'h31DB, 32'h891E0410,                                // bx = [1004] = 0
 `ifdef PSION_ORIGINAL
-				{36{8'h90}},
+				32'hB001E68E,                                          // channel A
 `else
 				32'hB002E68E,                                          // channel A
+`endif
 				40'hB083E68C9B, 40'hB001E68A9B, 40'hB000E68A9B,        // address 0001xx
 				40'hB080E68C9B, 48'hA00010E68A9B, 40'hB05AE68A9B, 8'h90, // [1000], 5A
-`endif
+				// Read on from 000102. The pack file system takes the reply with
+				// the instruction after the request, without a POLL in between.
+				56'h9BB0C0E68CE48A, 24'hA20810, 56'h9BB0C0E68CE48A, 24'hA20910,
+				56'h9BB0C0E68CE48A, 24'hA20A10, 56'h9BB0C0E68CE48A, 24'hA20B10,
+				40'h9BB0D0E68C, 24'h9BE48A, 24'hA20C10, 24'h9BE48A, 24'hA20D10, // sequential
 				8'h43, 32'hFF060410, 32'h391E0410, 16'h74F5,           // inc bx; inc [1004]; cmp; je
 				48'hC7060610ADDE, 16'hEBFE, 8'h90 };
-			n = 96;
-			while (p[8*96-1 -: 8] == 0) begin p = p << 8; n = n - 1; end
-			for (k = 0; k < n; k = k + 1) top.hps_io.rom[ROM - 65536 + k] = p[8*(95-k) +: 8];
+			n = 160;
+			while (p[8*160-1 -: 8] == 0) begin p = p << 8; n = n - 1; end
+			for (k = 0; k < n; k = k + 1) top.hps_io.rom[ROM - 65536 + k] = p[8*(159-k) +: 8];
 			{top.hps_io.rom[ROM-16], top.hps_io.rom[ROM-15], top.hps_io.rom[ROM-14],
 			 top.hps_io.rom[ROM-13], top.hps_io.rom[ROM-12]} = 40'hEA000000F0;
 		end
@@ -179,7 +185,7 @@ module tb_top;
 		begin
 			bad = 0;
 			for (k = 0; k < RAM; k = k + 1)
-				if ((k < 32'h1000 || k >= 32'h1008) && top.hps_io.f0[k] !== (s == 0 ? 8'h00 : pat(k, s))) bad = bad + 1;
+				if ((k < 32'h1000 || k >= 32'h1010) && top.hps_io.f0[k] !== (s == 0 ? 8'h00 : pat(k, s))) bad = bad + 1;
 			check(bad == 0, what);
 		end
 	endtask
@@ -207,7 +213,6 @@ module tb_top;
 		repeat (5000) @(negedge clk); save();
 		check(fw(32'h1004) != w[15:0] && fw(32'h1006) == {pat(32'h1007, 5), pat(32'h1006, 5)}, "program carried on after the save");
 
-`ifndef PSION_ORIGINAL
 		// A RAM pack, written by the program after a reset
 		for (k = 0; k < 65536; k = k + 1) top.hps_io.f1[k] = pat(k, 7);
 		top.hps_io.mount(1, 65536, 0); idle();
@@ -224,7 +229,9 @@ module tb_top;
 		check(top.hps_io.f1[32'h100] == 8'd43 && top.hps_io.f1[32'h101] == 8'h5A && (top.hps_io.written1 == 1 || top.hps_io.written1 == 2), "pack write reached the image");
 		bad = 0; for (k = 0; k < 65536; k = k + 1) if (k != 256 && k != 257 && top.hps_io.f1[k] !== pat(k, 7)) bad = bad + 1;
 		check(bad == 0, "rest of the image unchanged");
-`endif
+		save();
+		check({fw(32'h1008), fw(32'h100A), fw(32'h100C)} == {pat(259, 7), pat(258, 7), pat(261, 7), pat(260, 7), pat(263, 7), pat(262, 7)},
+		      "pack replies are there for the next instruction");
 
 		// ROM B while a save of A is running: nothing of A may reach B's file
 		@(negedge clk) top.hps_io.status[10] = 1; repeat (20) @(negedge clk); top.hps_io.status[10] = 0;

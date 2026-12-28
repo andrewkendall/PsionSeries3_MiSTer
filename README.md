@@ -54,6 +54,9 @@ A Psion keeps its documents in battery-backed RAM. On MiSTer:
 * **Save RAM to .sav** in the menu writes the RAM to `saves/<core>/<rom>.sav`. It
   is loaded again the next time this ROM starts. Documents are lost if you do not
   save before you leave the core.
+* Close your documents before you save (Psion+X in most applications). Loading a
+  `.sav` restarts the machine like a reset: files come back, open applications do
+  not.
 * Without a `.sav` the machine starts as new.
 * SSD images are written by themselves, a moment after the Psion changes them
   and at once when the menu opens. The user and disk LEDs are lit until that is done.

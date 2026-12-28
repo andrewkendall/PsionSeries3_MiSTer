@@ -38,6 +38,9 @@ The menus show the Psion key as `⌣`: *Save as* `⌣A` in Word is Left Alt + A,
 | Psion + 1 | off |
 | Esc or an application button | on |
 
+An application button also opens its application if it is held for a moment; the
+firmware looks at the keyboard a tenth of a second after it wakes.
+
 ## Punctuation, UK models
 
 | PC key | Plain | With Shift |

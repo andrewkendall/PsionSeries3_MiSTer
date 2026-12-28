@@ -23,7 +23,7 @@ psion_asic9 a9 (
 	.cpu_wr_allowed(ok9), .cpu_wr_stb(wr_stb), .irq(), .irq_vector(), .nmi(nmi9), .poll_ready(),
 	.kbd_col_sel(), .kbd_row_in(11'd0), .kbd_on_key(1'b0), .mains_present(1'b1), .low_battery(1'b0),
 	.lcd_enable(), .lcd_size(), .grey_zero_mode(), .snd_pcm(pcm), .snd_pcm_valid(sv), .buzzer(), .portcd(),
-	.sibo_frame(), .sibo_ftype(), .sibo_tx_stb(tx), .sibo_rx_stb(rx), .sibo_rx_data(8'h77),
+	.sibo_frame(), .sibo_ftype(), .sibo_tx_stb(tx), .sibo_rx_stb(rx), .sibo_rx_data(8'h77), .sibo_rx_busy(1'b0), .sibo_wait(),
 	.sibo_ch_sel(), .sibo_slave_int(1'b0), .eint1(1'b0), .eint2(1'b0),
 	.door_nmi_in(door), .door_switch(1'b0), .post_code());
 psion_asic1 a1 (

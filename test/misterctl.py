@@ -20,7 +20,8 @@ SHOTS = "/media/fat/screenshots"
 # Waits in step files are the emulated machine's own time, measured in MAME.
 # The real core is given a little more, and keys are held long enough for
 # MiSTer's input polling.
-SCALE, KEY_DOWN, KEY_UP = 1.25, 0.11, 0.13
+# 0.14 s: after waking, the firmware reads the keyboard only 0.12 s later.
+SCALE, KEY_DOWN, KEY_UP = 1.25, 0.14, 0.13
 
 KEY = {
     "ESC": 1, "MINUS": 12, "EQUAL": 13, "DEL": 14, "TAB": 15, "ENTER": 28,
@@ -105,9 +106,12 @@ def play(outdir, launcher, files):
             command("load_core " + launcher)
             with open(case + "/start", "w") as stream:
                 stream.write("%d\n" % time.time())
-            for token in open(path).read().split():
+            tokens = open(path).read().split()
+            for i, token in enumerate(tokens):
                 if token[0] == "~":
-                    time.sleep(float(token[1:]) * SCALE)
+                    # No longer than MAME right before a picture: messages vanish.
+                    now = tokens[i + 1:i + 2] and tokens[i + 1][0] == "@" and float(token[1:]) < 10
+                    time.sleep(float(token[1:]) * (1 if now else SCALE))
                 elif token[0] == "@":
                     take_shot("%s/%s.png" % (case, token[1:]))
                 elif token == "!reload":

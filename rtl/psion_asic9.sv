@@ -84,6 +84,8 @@ module psion_asic9
 	output reg        sibo_tx_stb,
 	output reg        sibo_rx_stb,   // arm a receive; result latched at busy end
 	input       [7:0] sibo_rx_data,  // wire-OR of enabled channels
+	input             sibo_rx_busy,  // a pack is still fetching its reply
+	output            sibo_wait,     // hold the CPU: a reply is on its way
 	output reg  [7:0] sibo_ch_sel,   // ChannelSelect (b0-4 = Pack1-5 enable)
 	input             sibo_slave_int,// expansion interrupt (level) -> IRQ2
 	input             eint1,         // expansion interrupt A (Condor on 3c)
@@ -269,10 +271,14 @@ end
 
 // ------------------------------------------------------------- SIBO busy/POLL
 // transmit/receive clear POLL and arm a busy one-shot; POLL re-asserts at
-// expiry (a9.cpp:1129-1161, 424). Received data is latched at busy end so the
-// slave has the whole window to settle its wire-OR data.
+// expiry (a9.cpp:1129-1161, 424). The reply itself is there at once, as in MAME:
+// the pack file system asks for a byte (OUT 8Ch) and takes it with the very next
+// instruction (IN 8Ah), without a POLL. The CPU is held for the few clocks a
+// pack in SDRAM needs, never longer than the busy window.
 reg [8:0] busy_cnt;
 reg       rx_armed;
+reg [1:0] rx_settle;         // until the slaves have seen the request
+assign    sibo_wait = rx_armed;
 reg       door_1, lowbat_1;
 
 // ------------------------------------------------------------- combinational read
@@ -395,13 +401,12 @@ always @(posedge clk) begin
 	// ---- SIBO busy window ----------------------------------------------
 	if (busy_cnt != 0) begin
 		busy_cnt <= busy_cnt - 1'd1;
-		if (busy_cnt == 1) begin
-			poll_ready <= 1'b1;                                  // a9.cpp:424
-			if (rx_armed) begin
-				serial_data <= sibo_rx_data;                     // settle at busy end
-				rx_armed    <= 0;
-			end
-		end
+		if (busy_cnt == 1) poll_ready <= 1'b1;                   // a9.cpp:424
+	end
+	if (rx_settle != 0) rx_settle <= rx_settle - 1'd1;
+	if (rx_armed && ((rx_settle == 0 && !sibo_rx_busy) || busy_cnt == 1)) begin
+		serial_data <= sibo_rx_data;
+		rx_armed    <= 0;
 	end
 
 	// ---- IO write side effects -----------------------------------------
@@ -569,6 +574,7 @@ always @(posedge clk) begin
 				if (io_din[6]) begin
 					sibo_rx_stb <= 1;
 					rx_armed    <= 1;
+					rx_settle   <= 2'd3;
 				end
 			end
 
@@ -590,6 +596,7 @@ always @(posedge clk) begin
 			16'h008A: if (serial_control[4]) begin               // Multi: prefetch next
 				sibo_rx_stb <= 1;
 				rx_armed    <= 1;
+				rx_settle   <= 2'd3;
 				poll_ready  <= 0;
 				busy_cnt    <= busy_clks;
 			end
@@ -658,6 +665,7 @@ always @(posedge clk) begin
 		poll_ready     <= 1;
 		busy_cnt       <= 0;
 		rx_armed       <= 0;
+		rx_settle      <= 0;
 		fifo_rd        <= 0;
 		fifo_wr        <= 0;
 		fifo_cnt       <= 0;

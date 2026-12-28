@@ -128,12 +128,13 @@ reg  [15:0] bus_dataread;
 // avoids putting ASIC9's full physical-address decode in the clock-enable path
 // at 110.592 MHz. ROM and RAM busy keep the freeze asserted until completion.
 wire ram_stall = bus_read | bus_write | ram_busy;
+wire sibo_wait;                 // a reply from an SSD pack is on its way
 
 psion_ce_gen #(.CLK_HZ(CLK_HZ), .MX_CAPABLE(MX_CAPABLE)) ce_gen
 (
 	.clk(clk),
 	.reset(reset),
-	.mem_stall(rom_stall | ram_stall | sav_stall),
+	.mem_stall(rom_stall | ram_stall | sav_stall | sibo_wait),
 	.mx_mode(machine_profile == 3'd4),
 	.ce_cpu(ce_cpu),
 	.ce_4x(ce_4x),
@@ -230,6 +231,7 @@ wire  [1:0] sibo_ftype;
 wire        sibo_tx_stb, sibo_rx_stb;
 wire  [7:0] sibo_ch_sel;
 wire  [7:0] ssdA_rx, ssdB_rx;
+wire        ssdA_rx_busy, ssdB_rx_busy;
 wire        ssdA_door, ssdB_door;
 
 // 3a channel wiring (psion3a.cpp:483-486): channel 0 -> pack slot B
@@ -247,6 +249,7 @@ psion_ssd #(.DOOR_CLKS(DOOR_CLKS)) ssd_a
 	.tx_stb(sibo_tx_stb),
 	.rx_stb(sibo_rx_stb),
 	.rx_data(ssdA_rx),
+	.rx_busy(ssdA_rx_busy),
 	.mem_addr(ssdA_addr),
 	.mem_rd(ssdA_rd),
 	.mem_wr(ssdA_wr),
@@ -269,6 +272,7 @@ psion_ssd #(.DOOR_CLKS(DOOR_CLKS)) ssd_b
 	.tx_stb(sibo_tx_stb),
 	.rx_stb(sibo_rx_stb),
 	.rx_data(ssdB_rx),
+	.rx_busy(ssdB_rx_busy),
 	.mem_addr(ssdB_addr),
 	.mem_rd(ssdB_rd),
 	.mem_wr(ssdB_wr),
@@ -372,6 +376,8 @@ psion_asic9 asic9
 	.sibo_tx_stb(sibo_tx_stb),
 	.sibo_rx_stb(sibo_rx_stb),
 	.sibo_rx_data(ssdA_rx | ssdB_rx),
+	.sibo_rx_busy(ssdA_rx_busy | ssdB_rx_busy),
+	.sibo_wait(sibo_wait),
 	.sibo_ch_sel(sibo_ch_sel),
 	.sibo_slave_int(1'b0),
 	.eint1(condor_irq),

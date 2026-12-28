@@ -32,7 +32,7 @@ module tb_asic9_ram;
 		.mains_present(1'b1), .low_battery(1'b0), .lcd_enable(), .lcd_size(),
 		.grey_zero_mode(), .snd_pcm(), .snd_pcm_valid(), .buzzer(), .portcd(),
 		.sibo_frame(), .sibo_ftype(), .sibo_tx_stb(), .sibo_rx_stb(),
-		.sibo_rx_data(8'd0), .sibo_ch_sel(), .sibo_slave_int(1'b0),
+		.sibo_rx_data(8'd0), .sibo_rx_busy(1'b0), .sibo_wait(), .sibo_ch_sel(), .sibo_slave_int(1'b0),
 		.eint1(1'b0), .eint2(1'b0),
 		.door_nmi_in(1'b0), .door_switch(1'b0), .post_code()
 	);

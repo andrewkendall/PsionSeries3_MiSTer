@@ -1,0 +1,7 @@
+~34 F3 ~2.4 T E S T ~0.5 @wake.word
+PSION+1 ~3 @wake.off1 F1 ~2.5 @wake.f1_1 F3 ~2 @wake.back1
+PSION+1 ~3 @wake.off2 F1 ~2.5 @wake.f1_2 F3 ~2 @wake.back2
+PSION+1 ~3 @wake.off3 F1 ~2.5 @wake.f1_3 F3 ~2 @wake.back3
+PSION+1 ~3 @wake.off4 F1 ~2.5 @wake.f1_4 F3 ~2 @wake.back4
+PSION+1 ~3 ESC ~3 @wake.esc PSION+1 ~3 F1 ~2.5 @wake.f1_5 F3 ~2
+PSION+1 ~3 F4 ~4 @wake.agenda

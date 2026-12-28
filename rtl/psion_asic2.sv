@@ -32,6 +32,8 @@ module psion_asic2
 	output reg        sibo_tx_stb,
 	output reg        sibo_rx_stb,
 	input       [7:0] sibo_rx_data,
+	input             sibo_rx_busy,  // a pack is still fetching its reply
+	output            sibo_wait,     // hold the CPU: a reply is on its way
 	output reg  [7:0] sibo_ch_sel
 );
 
@@ -47,6 +49,8 @@ reg [7:0] int_status, status, channel_control;
 reg       on_key_1;
 reg [8:0] busy_cnt;
 reg       rx_armed;
+reg [1:0] rx_settle;         // see psion_asic9: the reply is there at once
+assign    sibo_wait = rx_armed;
 
 assign kbd_col_scan = control1[3:0];
 assign irq = |(status & 8'h21); // On key or slave-data interrupt
@@ -104,6 +108,7 @@ task automatic start_rx;
 	begin
 		sibo_rx_stb <= 1;
 		rx_armed    <= 1;
+		rx_settle   <= 2'd3;
 		status[4]   <= 1;
 		poll_ready  <= 0;
 		busy_cnt    <= 9'd115;
@@ -127,8 +132,11 @@ always @(posedge clk) begin
 		if (busy_cnt == 1) begin
 			status[4]<=0;
 			poll_ready<=1;
-			if (rx_armed) begin serial_data<=sibo_rx_data; rx_armed<=0; end
 		end
+	end
+	if (rx_settle != 0) rx_settle <= rx_settle - 1'd1;
+	if (rx_armed && ((rx_settle == 0 && !sibo_rx_busy) || busy_cnt == 1)) begin
+		serial_data<=sibo_rx_data; rx_armed<=0;
 	end
 
 	if (wr_stb) begin
@@ -171,7 +179,7 @@ always @(posedge clk) begin
 		index<=0; icontrol0<=0; icontrol1<=0; iddr<=0;
 		control1<=0; control2<=0; control3<=0;
 		serial_data<=0; serial_control<=0; int_status<=0; status<=0;
-		channel_control<=0; on_key_1<=0; busy_cnt<=0; rx_armed<=0;
+		channel_control<=0; on_key_1<=0; busy_cnt<=0; rx_armed<=0; rx_settle<=0;
 		poll_ready<=1; sibo_frame<=0; sibo_ftype<=0;
 		sibo_tx_stb<=0; sibo_rx_stb<=0; rden_1<=0; wren_1<=0; addr_1<=0;
 	end

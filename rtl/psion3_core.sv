@@ -29,8 +29,9 @@ module psion3_core
 wire ce_cpu,ce_4x,ce_pix,ce_32k,ce_frc,ce_snd;
 wire bus_read,bus_write;
 wire ram_stall=bus_read|bus_write|ram_busy;
+wire sibo_wait,ssdA_rx_busy,ssdB_rx_busy;   // a reply from an SSD pack is on its way
 psion_ce_gen #(.CPU_HZ(3_840_000)) ce_gen(
-	.clk(clk),.reset(reset),.mem_stall(rom_stall|ram_stall|sav_stall),.mx_mode(1'b0),
+	.clk(clk),.reset(reset),.mem_stall(rom_stall|ram_stall|sav_stall|sibo_wait),.mx_mode(1'b0),
 	.ce_cpu(ce_cpu),.ce_4x(ce_4x),.ce_pix(ce_pix),.ce_32k(ce_32k),.ce_frc(ce_frc),.ce_snd(ce_snd));
 assign ce_pix_out=ce_pix;
 
@@ -58,11 +59,11 @@ psion3_keyboard keyboard(.clk(clk),.reset(reset),.ps2_key(ps2_key),
 wire [7:0] sibo_frame; wire [1:0] sibo_ftype; wire sibo_tx_stb,sibo_rx_stb;
 wire [7:0] sibo_ch_sel,ssdA_rx,ssdB_rx; wire ssdA_door,ssdB_door;
 psion_ssd ssd_a(.clk(clk),.reset(reset),.sel(sibo_ch_sel[1]),.frame(sibo_frame),.ftype(sibo_ftype),
-	.tx_stb(sibo_tx_stb),.rx_stb(sibo_rx_stb),.rx_data(ssdA_rx),.mem_addr(ssdA_addr),
+	.tx_stb(sibo_tx_stb),.rx_stb(sibo_rx_stb),.rx_data(ssdA_rx),.rx_busy(ssdA_rx_busy),.mem_addr(ssdA_addr),
 	.mem_rd(ssdA_rd),.mem_wr(ssdA_wr),.mem_din(ssdA_din),.mem_q(ssdA_q),.mem_valid(ssdA_valid),
 	.mount_stb(ssdA_mount),.img_size(ssdA_size),.img_protect(ssdA_protect),.door(ssdA_door));
 psion_ssd ssd_b(.clk(clk),.reset(reset),.sel(sibo_ch_sel[2]),.frame(sibo_frame),.ftype(sibo_ftype),
-	.tx_stb(sibo_tx_stb),.rx_stb(sibo_rx_stb),.rx_data(ssdB_rx),.mem_addr(ssdB_addr),
+	.tx_stb(sibo_tx_stb),.rx_stb(sibo_rx_stb),.rx_data(ssdB_rx),.rx_busy(ssdB_rx_busy),.mem_addr(ssdB_addr),
 	.mem_rd(ssdB_rd),.mem_wr(ssdB_wr),.mem_din(ssdB_din),.mem_q(ssdB_q),.mem_valid(ssdB_valid),
 	.mount_stb(ssdB_mount),.img_size(ssdB_size),.img_protect(ssdB_protect),.door(ssdB_door));
 
@@ -73,7 +74,7 @@ psion_asic2 asic2(.clk(clk),.reset(reset),.io_addr(io_addr),.io_din(io_din_cpu),
 	.door_nmi(ssdA_door|ssdB_door),.expansion_nmi(1'b0),.frc_ovl(frc_ovl),
 	.irq(a2_irq),.nmi(a2_nmi),.poll_ready(poll_ready),.buzzer(buzzer),.buzzer_loud(buzzer_loud),
 	.sibo_frame(sibo_frame),.sibo_ftype(sibo_ftype),.sibo_tx_stb(sibo_tx_stb),.sibo_rx_stb(sibo_rx_stb),
-	.sibo_rx_data(ssdA_rx|ssdB_rx),.sibo_ch_sel(sibo_ch_sel));
+	.sibo_rx_data(ssdA_rx|ssdB_rx),.sibo_rx_busy(ssdA_rx_busy|ssdB_rx_busy),.sibo_wait(sibo_wait),.sibo_ch_sel(sibo_ch_sel));
 psion_asic1 asic1(.clk(clk),.reset(reset),.ce_32k(ce_32k),.ce_frc(ce_frc),.paused(sav_stall),
 	.io_addr(io_addr),.io_din(io_din_cpu),.io_rden(io_rden),.io_wren(io_wren),.io_second(io_second),.io_dout(io_dout_a1),
 	.cpu_addr(bus_addr),.cpu_wr_stb(bus_write),.cpu_wr_allowed(cpu_wr_allowed),
