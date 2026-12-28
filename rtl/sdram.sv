@@ -39,7 +39,6 @@ module sdram #(
 (
    input             init,        // reset to initialize RAM
    input             clk,         // CLK_KHZ
-   input             clk_chip,    // clk, or a slightly later copy, for SDRAM_CLK
                                   //
                                   // SDRAM_* - signals to the MT48LC16M16 chip
    inout      [15:0] SDRAM_DQ,    // 16 bit bidirectional data bus
@@ -113,8 +112,7 @@ reg [24:0] save_addr;
 // both seen here one pad-and-board round trip later (about 3 to 6 ns). At
 // 73.728 MHz the falling edge (CL+0.5)T is inside that window over the whole
 // range; at 110.592 MHz it comes too early and the rising edge (CL+1)T is right.
-// Either way dq_in is ready for the rising edge (CL+2)T. At 110.592 MHz the chip's
-// clock is also 0.28 ns late (pll_mx), which centres that edge in the window.
+// Either way dq_in is ready for the rising edge (CL+2)T.
 reg [15:0] dq_in;
 generate
 if (CLK_KHZ < 100000) begin : cap_fall
@@ -251,7 +249,7 @@ sdramclk_ddr
 (
 	.datain_h(1'b0),
 	.datain_l(1'b1),
-	.outclock(clk_chip),
+	.outclock(clk),
 	.dataout(SDRAM_CLK),
 	.aclr(1'b0),
 	.aset(1'b0),

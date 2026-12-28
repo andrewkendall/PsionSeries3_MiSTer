@@ -11,16 +11,22 @@ derive_clock_uncertainty
 # command/write data launch on a fabric rising edge and reach the chip at the
 # following SDRAM_CLK rising edge.
 # CAS latency 3 is used at both speeds: tAC is then 5.4 ns for every common grade
-# (at CL2 some -6A parts need 7.5 ns). Shortest hold 1.8 ns (unloaded output). The
-# board adds about 0.8 ns, never less than 0.5.
-# The chip's clock is output 1 of either PLL (282 ps late in pll_mx).
+# (at CL2 some -6A parts need 7.5 ns), and up to 0.8 ns of board: 6.2. Data is held
+# 3.0 ns with a 50 pF load and 1.8 ns with none. The FPGA pin and the traces are at
+# least 12 pF, which adds 0.3 ns, and the traces delay it at least 0.5 ns: 2.6.
+# The chip's clock is output 1 of rtl/pll. rtl/pll_mx has one output for everything:
+# a second one, even a shifted copy, costs more in clock uncertainty than it gains.
 set sdram_pll_pin [get_pins -nowarn -compatibility_mode \
     {*|pll|pll_inst|altera_pll_i|*[1].*|divclk}]
+if {[get_collection_size $sdram_pll_pin] == 0} {
+    set sdram_pll_pin [get_pins -nowarn -compatibility_mode \
+        {*|pll|pll_inst|altera_pll_i|*[0].*|divclk}]
+}
 create_generated_clock -name SDRAM_CLK \
     -source $sdram_pll_pin -invert [get_ports {SDRAM_CLK}]
 
 set_input_delay -max -clock SDRAM_CLK 6.2 [get_ports {SDRAM_DQ[*]}]
-set_input_delay -min -clock SDRAM_CLK 2.3 [get_ports {SDRAM_DQ[*]}]
+set_input_delay -min -clock SDRAM_CLK 2.6 [get_ports {SDRAM_DQ[*]}]
 
 # rtl/sdram.sv captures at 73.728 MHz on the falling edge one clock after the
 # chip launches the data: the default relationship, no exception. At 110.592 MHz

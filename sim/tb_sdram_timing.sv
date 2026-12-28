@@ -17,8 +17,7 @@ parameter real    PAD_OUT = 3.0;
 parameter real    PAD_IN  = 1.0;
 
 real period;
-reg clk = 0, clk_chip = 0;
-always @(clk) clk_chip <= #(CLK_KHZ > 100000 ? 0.283 : 0.0) clk;       // pll_mx output 2
+reg clk = 0;
 initial begin period = 1.0e6 / CLK_KHZ; forever #(period / 2.0) clk = ~clk; end
 
 reg         init = 1, we = 0, rd = 0;
@@ -31,7 +30,7 @@ wire [12:0] pa; wire [1:0] pba;
 wire pql, pqh, pcs, pwe, pras, pcas, pcke, pck;
 
 sdram #(.CLK_KHZ(CLK_KHZ), .CAS_LATENCY(CL)) dut (
-	.init(init), .clk(clk), .clk_chip(clk_chip), .SDRAM_DQ(pad_dq), .SDRAM_A(pa), .SDRAM_DQML(pql), .SDRAM_DQMH(pqh),
+	.init(init), .clk(clk), .SDRAM_DQ(pad_dq), .SDRAM_A(pa), .SDRAM_DQML(pql), .SDRAM_DQMH(pqh),
 	.SDRAM_BA(pba), .SDRAM_nCS(pcs), .SDRAM_nWE(pwe), .SDRAM_nRAS(pras), .SDRAM_nCAS(pcas),
 	.SDRAM_CKE(pcke), .SDRAM_CLK(pck),
 	.addr(addr), .dout(dout), .din(din), .we(we), .rd(rd), .ready(ready));
