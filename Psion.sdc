@@ -13,15 +13,9 @@ derive_clock_uncertainty
 # CAS latency 3 is used at both speeds: tAC is then 5.4 ns for every common grade
 # (at CL2 some -6A parts need 7.5 ns). Shortest hold 1.8 ns (unloaded output). The
 # board adds about 0.8 ns, never less than 0.5.
+# The chip's clock is output 1 of either PLL (282 ps late in pll_mx).
 set sdram_pll_pin [get_pins -nowarn -compatibility_mode \
     {*|pll|pll_inst|altera_pll_i|*[1].*|divclk}]
-# pll_mx requests two identical 110.592 MHz outputs. Quartus legally merges
-# those counters, so the SDRAM copy can be represented by counter 0 instead of
-# a distinct counter 1 in the fitted netlist.
-if {[get_collection_size $sdram_pll_pin] == 0} {
-    set sdram_pll_pin [get_pins -nowarn -compatibility_mode \
-        {*|pll|pll_inst|altera_pll_i|*[0].*|divclk}]
-}
 create_generated_clock -name SDRAM_CLK \
     -source $sdram_pll_pin -invert [get_ports {SDRAM_CLK}]
 

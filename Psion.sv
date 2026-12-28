@@ -188,6 +188,7 @@ localparam integer SYS_HZ = 36_864_000;
 `endif
 wire clk_sys;
 wire clk_sdram;
+wire clk_chip;       // makes SDRAM_CLK
 wire pll_locked;
 `ifdef PSION_MX
 // Maple's V30MX runs at 27.648 MHz and requires four V30 microticks per CPU
@@ -199,6 +200,7 @@ pll_mx pll
 	.rst(0),
 	.outclk_0(clk_sys),
 	.outclk_1(clk_sdram),
+	.outclk_2(clk_chip),
 	.locked(pll_locked)
 );
 `else
@@ -211,6 +213,7 @@ pll pll
 	.outclk_1(clk_sdram),
 	.locked(pll_locked)
 );
+assign clk_chip = clk_sdram;
 `endif
 
 ///////////////////////  downloads  ///////////////////////////////////////
@@ -524,6 +527,7 @@ sdram #(.CLK_KHZ(73728), .CAS_LATENCY(3)) sdram
 (
 	.init(sdram_init_s[1]),
 	.clk(clk_sdram),
+	.clk_chip(clk_chip),
 	.SDRAM_DQ(SDRAM_DQ),
 	.SDRAM_A(SDRAM_A),
 	.SDRAM_DQML(SDRAM_DQML),

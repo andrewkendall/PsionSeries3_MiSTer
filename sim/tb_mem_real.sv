@@ -62,7 +62,7 @@ localparam integer MEM_KHZ = MX_MODE ? 110592 : 73728;
 
 sdram #(.CLK_KHZ(MEM_KHZ), .CAS_LATENCY(MEM_CAS)) ctrl
 (
-	.init(init), .clk(clk),
+	.init(init), .clk(clk), .clk_chip(clk),
 	.SDRAM_DQ(dq), .SDRAM_A(a), .SDRAM_DQML(dqml), .SDRAM_DQMH(dqmh),
 	.SDRAM_BA(ba), .SDRAM_nCS(ncs), .SDRAM_nWE(nwe), .SDRAM_nRAS(nras),
 	.SDRAM_nCAS(ncas), .SDRAM_CKE(cke), .SDRAM_CLK(chip_clk),

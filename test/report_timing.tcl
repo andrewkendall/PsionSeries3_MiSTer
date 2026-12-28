@@ -43,6 +43,5 @@ foreach_in_collection corner [get_available_operating_conditions] {
     report_timing -setup -npaths 2 -to [get_ports SDRAM_*] -detail summary -stdout
     report_timing -hold  -npaths 2 -to [get_ports SDRAM_*] -detail summary -stdout
 }
-report_ucp -summary -stdout
 delete_timing_netlist
 project_close
