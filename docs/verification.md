@@ -1,0 +1,47 @@
+# Verification
+
+Four kinds of evidence, from the smallest part to the whole machine. No ROM or
+ROM-derived data is in this repository; everything below except the first
+section needs your own ROM files.
+
+## 1. Simulation
+
+`sim/build.sh check` runs all of these. Nothing is built unless they pass.
+
+| Bench | What it checks |
+|---|---|
+| `lint` | Verilator lint of the three builds; every source file is in `files.qip` |
+| `v20` | The CPU against [recordings of a real NEC V20](https://github.com/SingleStepTests/v20): registers, defined flags, memory writes and I/O of every opcode |
+| `v20irq` | The same instructions with an interrupt or NMI arriving at a random moment |
+| `v20trap` | The same instructions single-stepped; order of NMI, INT and single-step |
+| `sdram` | Command spacing, refresh and read capture of the SDRAM controller at both clocks, over the range of chip and board delays |
+| `memtest`, `memreal`, `memrealmx` | The memory arbiter on a simple model and on the real controller with a pin-level chip |
+| `dma` | Restoring and saving `.sav` files and packs: missing, short, odd-sized and read-only files, replacement in mid-transfer |
+| `top` | The complete `Psion.sv` with MiSTer's side modelled: ROM and save loading, save on OSD close, packs, damaged ROM files, loss of PLL lock |
+| `asic` | Timers, interrupts, clock, sound FIFO and RAM decoding of ASIC1, ASIC2 and ASIC9 |
+| `ssd`, `condor` | Packs and the 3c/3mx serial chip |
+| `keyboard`, `codec` | Key matrix, sound decoding and mixing |
+
+## 2. Whole-machine simulation
+
+`sim/build.sh psion`, `psion3` and `psionmx` build the full machine with the
+memory controller and boot a real ROM to its System screen. An opcode the CPU
+does not know is counted; none of the seven machines executes one.
+
+## 3. MAME
+
+The same key presses are played into MAME and into the core on a MiSTer, for
+every application of every ROM version, and the pictures compared. The step
+files are in [`test/steps`](../test/steps); [`test/README.md`](../test/README.md)
+explains the commands.
+
+## 4. MiSTer
+
+The pictures in [applications.md](applications.md) are captured from the core
+running on a DE10-Nano, by the same run.
+
+## Timing
+
+The build fails if any path misses timing in any corner, or if the SDRAM input
+registers are not the ones the constraints were written for
+([`Psion.sdc`](../Psion.sdc), [`test/report_timing.tcl`](../test/report_timing.tcl)).

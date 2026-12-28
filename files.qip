@@ -1,0 +1,45 @@
+# Psion 3a core — RTL file list (maintained by hand; do NOT add via the
+# Quartus IDE, it corrupts the .qsf).
+
+# Top-level glue
+set_global_assignment -name SYSTEMVERILOG_FILE Psion.sv
+set_global_assignment -name SDC_FILE Psion.sdc
+
+# PLL (36.864 MHz / 73.728 MHz from CLK_50M — same as the Amstrad NC core)
+set_global_assignment -name QIP_FILE rtl/pll.qip
+
+# Machine core
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_asic9.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_condor.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_ce_gen.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_lcd.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_keyboard.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_codec.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_ssd.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_dpram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_block_dma.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_rom_loader.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_save_port.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_host_clock.sv
+
+# Original Series 3 / 3s / Pocket Book generation (selected by the
+# PSION_ORIGINAL macro in the dedicated PsionClassic project).
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion3_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_asic1.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_asic2.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion3_lcd.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion3_keyboard.sv
+
+# SDRAM (EPOC16 ROM + SSD pack images)
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/sdram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/psion_mem.sv
+
+# V30MZ CPU (VHDL, from the WonderSwan MiSTer core by Robert Peip, GPLv2;
+# modified: NMI + POLL + 16-bit IO port address + 0F trap — see rtl/V30/)
+set_global_assignment -name VHDL_FILE rtl/V30/registerpackage.vhd
+set_global_assignment -name VHDL_FILE rtl/V30/bus_savestates.vhd
+set_global_assignment -name VHDL_FILE rtl/V30/reg_savestates.vhd
+set_global_assignment -name VHDL_FILE rtl/V30/export.vhd
+set_global_assignment -name VHDL_FILE rtl/V30/divider.vhd
+set_global_assignment -name VHDL_FILE rtl/V30/cpu.vhd

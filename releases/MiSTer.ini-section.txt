@@ -1,0 +1,16 @@
+; Optional video settings for the Psion cores. Append to /media/fat/MiSTer.ini.
+;
+; vscale_mode=1 scales the LCD by whole numbers, so every Psion pixel row has the
+; same height. vfilter_default names a filter from the standard Filters set.
+
+[Psion3]
+vscale_mode=1
+vfilter_default=LCD Monochrome (Gameboy)_HV.txt
+
+[Psion3a]
+vscale_mode=1
+vfilter_default=LCD Monochrome (Gameboy)_HV.txt
+
+[Psion3mx]
+vscale_mode=1
+vfilter_default=LCD Monochrome (Gameboy)_HV.txt

@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Write docs/screens/ from the pictures of a test run.
+
+  guide.py [hw|mame|explore] [VERSION ...]
+
+One page per version, every application, menu and dialog in the order the test
+opened them. Names come from the pictures themselves (menus.py).
+"""
+import collections
+import concurrent.futures
+import re
+import shutil
+import sys
+
+import menus
+import psirun
+import screen
+
+DOCS = psirun.HERE.parent / "docs" / "screens"
+MACHINE = {"psion3": "Series 3", "psion3s": "Series 3s", "pocketbk": "Pocket Book", "pocketbk2": "Pocket Book II",
+           "psion3a": "Series 3a", "psion3a2": "Series 3a 2M", "psion3c": "Series 3c", "psion3mx": "Series 3mx"}
+LANGUAGE = {"eng": "English", "fra": "French", "fre": "French", "deu": "German", "esp": "Spanish", "ita": "Italian",
+            "usa": "US English", "rus": "Russian", "dut": "Dutch", "acn": "Acorn"}
+OTHER = {"system.home": "After a cold start", "screen": "Opened", "help": "Help", "new": "New recording",
+         "nomenu": "Menu key", "agenda.entry": "New entry", "keys.home": "Psion + left: start of line",
+         "keys.end": "Psion + right: end of line", "keys.pgup": "Psion + up: page up", "keys.off": "Psion + 1: off",
+         "keys.on": "Esc: on again", "keys.on_f1": "Off, then on with the System button"}
+
+
+def name(tag):
+    v, (_, version, language) = psirun.VERSIONS[tag], tag.split("-")
+    return "%s, %s.%sF %s" % (MACHINE[v.machine.split("_")[0]], version[0], version[1:], LANGUAGE[language])
+
+
+def keys(text, acorn):
+    """⌣N -> Psion + N"""
+    if not text:
+        return ""
+    head, _, key = text.replace("♤", "⌣").rpartition("⌣")
+    parts = ([head] if head else []) + (["Acorn" if acorn else "Psion"] if "⌣" in text or "♤" in text else []) + [key]
+    return " <kbd>%s</kbd>" % "</kbd>+<kbd>".join(p.replace("|", "&#124;") for p in parts)
+
+
+def page(source, tag):
+    v, acorn = psirun.VERSIONS[tag], tag.startswith("pb")
+    shots = collections.OrderedDict()                         # application -> {name: picture}
+    order = {app: i for i, app in enumerate(v.apps)}
+    files = sorted((psirun.STEPS / tag).glob("*.steps"),
+                   key=lambda f: (order.get(f.name.split(".")[0], 99), int(f.name.split(".")[1])))
+    missing = []
+    for f in files:
+        for shot in re.findall(r"@(\S+)", f.read_text()):
+            picture = psirun.RESULTS / source / tag / f.stem / (shot + ".png")
+            if not picture.exists():
+                missing.append(shot)
+                continue
+            shots.setdefault(shot.split(".")[0], collections.OrderedDict()).setdefault(shot, picture)
+    images = DOCS / tag
+    shutil.rmtree(images, ignore_errors=True)
+    images.mkdir(parents=True)
+    seen, count, out = {}, 0, ["# " + name(tag), ""]
+
+    def picture(shot, path):
+        rows = screen.lcd(path)
+        data = b"".join(rows)
+        if data not in seen:
+            seen[data] = shot + ".png"
+            screen.write_png(images / seen[data], rows, 2 if len(rows) == 80 else 1)
+        return "%s/%s" % (tag, seen[data])
+
+    def table(cells):
+        for i in range(0, len(cells), 2):
+            row = cells[i:i + 2] + [("", "")] * (2 - len(cells[i:i + 2]))
+            if i == 0:
+                out.extend(["| | |", "|---|---|"])
+            out.append("| " + " | ".join("%s<br>%s" % (c[1], c[0]) if c[1] else "" for c in row) + " |")
+        out.append("")
+
+    apps = [a for a in v.apps if a in shots] + [a for a in shots if a not in v.apps]
+    out += ["ROM `%s`, bitstream `%s`. Back to [all systems](../applications.md)." % (v.rom, v.image), "",
+            " · ".join("[%s](#%s)" % (a.capitalize(), a) for a in apps), ""]
+    for app in apps:
+        out += ["## " + app.capitalize(), ""]
+        by_menu, plain = collections.OrderedDict(), []
+        for shot, path in shots[app].items():
+            m = re.fullmatch(r"\w+\.m(\d+)(?:\.i(\d+))?", shot)
+            if m:
+                by_menu.setdefault(int(m[1]), {})[int(m[2] or 0)] = (shot, path)
+            else:
+                label = OTHER.get(shot) or OTHER.get(shot.split(".", 1)[1], shot)
+                plain.append((label, "![%s](%s)" % (label, picture(shot, path))))
+                count += 1
+        table(plain)
+        for n in sorted(by_menu):
+            menu, items, title = by_menu[n], [], ""
+            if 0 in menu:
+                title, items = menus.title(menu[0][1]), menus.read(menu[0][1])
+            out += ["### %s: %s" % (app.capitalize(), title or "menu %d" % n), ""]
+            cells = []
+            for i in sorted(menu):
+                label = "" if i == 0 else items[i - 1][0] if i <= len(items) else "item %d" % i
+                text = "Menu" if i == 0 else label.replace("|", "&#124;") + keys(items[i - 1][1] if i <= len(items) else "", acorn)
+                cells.append((text, "![%s](%s)" % (label or title, picture(*menu[i]))))
+                count += 1
+            table(cells)
+    (DOCS / (tag + ".md")).write_text("\n".join(out))
+    return tag, count, len(seen), missing
+
+
+def overview(source, results):
+    """docs/applications.md: every system, and which has which application."""
+    tags = [t for t in psirun.VERSIONS if (DOCS / t / "system.home.png").exists()]
+    every = []
+    for t in tags:
+        every += [a for a in psirun.VERSIONS[t].apps if a not in every]
+    total = sum(r[1] for r in results)
+    out = ["# Systems, applications and screens", "",
+           "Every ROM version the core runs, with every application, menu and dialog: %d screens," % total,
+           "%s with the keys in [`test/steps`](../test/steps)." % (
+               "captured from the core on a MiSTer" if source == "hw" else "captured from MAME"),
+           "Choose a system for its pages.", "", "| | |", "|---|---|"]
+    cells = ["[![%s](screens/%s/system.home.png)](screens/%s.md)<br>[%s](screens/%s.md)" % (name(t), t, t, name(t), t)
+             for t in tags]
+    out += ["| %s | %s |" % (a, b) for a, b in zip(cells[::2], cells[1::2] + [""])]
+    out += ["", "## Applications", "", "| | " + " | ".join(a.capitalize() for a in every) + " |",
+            "|---|" + ":-:|" * len(every)]
+    for t in tags:
+        have = psirun.VERSIONS[t].apps
+        out.append("| [%s](screens/%s.md) | " % (name(t), t) + " | ".join(
+            "[●](screens/%s.md#%s)" % (t, a) if a in have else "" for a in every) + " |")
+    out += ["", "How to load each ROM: [models.md](models.md). Keys: [keyboard.md](keyboard.md).", ""]
+    (DOCS.parent / "applications.md").write_text("\n".join(out))
+
+
+def main():
+    source = sys.argv[1] if len(sys.argv) > 1 else "hw"
+    tags = sys.argv[2:] or [t for t in psirun.VERSIONS if (psirun.RESULTS / source / t).exists()]
+    with concurrent.futures.ProcessPoolExecutor(4) as pool:
+        results = list(pool.map(page, [source] * len(tags), tags))
+        for tag, count, unique, missing in results:
+            print("%-14s %4d screens, %4d different%s" % (tag, count, unique, ", missing: " + " ".join(missing) if missing else ""))
+    if not sys.argv[2:]:
+        overview(source, results)
+
+
+if __name__ == "__main__":
+    main()

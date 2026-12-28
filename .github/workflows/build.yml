@@ -1,0 +1,128 @@
+name: Check and build
+
+# Runs lint and every self-checking simulation, then compiles the three core
+# images in Quartus 17.0. A build that misses timing in any corner fails.
+# Each dated .rbf is kept as an artifact, and attached to the release on tags.
+#
+# No ROMs are needed: the bitstreams load firmware at runtime.
+#
+# Quartus runs under `docker run` rather than as a job-level `container:`,
+# because actions/checkout needs a newer glibc than that image ships.
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+    paths-ignore:      # these do not change the bitstreams
+      - '**/*.md'
+      - 'docs/**'
+      - 'profiles/**'
+      - 'releases/**'
+      - 'test/**'
+      - '!test/report_timing.tcl'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Fitter seed"
+        required: false
+        default: "1"
+
+env:
+  QUARTUS_IMAGE: raetro/quartus:17.0
+  VERILATOR_IMAGE: verilator/verilator:v5.052
+
+permissions:
+  contents: write      # attach the bitstreams to a release
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint and simulations
+        run: |
+          docker run --rm --entrypoint bash -v "$PWD:/work" -w /work "$VERILATOR_IMAGE" -c '
+            set -e
+            apt-get update -qq
+            apt-get install -y -qq ghdl iverilog rsync curl zlib1g-dev > /dev/null
+            ghdl --version | head -1; verilator --version; iverilog -V | head -1
+            sim/fetch_v20_tests.sh
+            sim/build.sh check'
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: Psion,        dir: output_files,         models: "Series 3a, Pocket Book II, Series 3c" }
+          - { project: PsionMX,      dir: output_files/mx,      models: "Series 3mx" }
+          - { project: PsionClassic, dir: output_files/classic, models: "Series 3, Series 3s, Pocket Book" }
+    name: ${{ matrix.project }} (${{ matrix.models }})
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Quartus image is about 10 GB extracted.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Compile
+        run: |
+          echo >> ${{ matrix.project }}.qsf
+          echo "set_global_assignment -name SEED ${{ github.event.inputs.seed || '1' }}" >> ${{ matrix.project }}.qsf
+          docker run --rm -v "$PWD:/build" -w /build "$QUARTUS_IMAGE" \
+            quartus_sh --flow compile ${{ matrix.project }}
+          ls -l ${{ matrix.dir }}
+
+      - name: Worst timing paths
+        run: |
+          docker run --rm -v "$PWD:/build" -w /build "$QUARTUS_IMAGE" \
+            quartus_sta -t test/report_timing.tcl ${{ matrix.project }}
+
+      # Quartus exits 0 when timing is missed, so check the report. A bitstream
+      # that misses timing may still boot; that is luck, not correctness.
+      - name: Timing gate
+        run: |
+          rpt=${{ matrix.dir }}/${{ matrix.project }}.sta.rpt
+          grep -E "Worst-case .* slack is" "$rpt" | sort -u
+          grep -qE "Worst-case setup slack is" "$rpt" || { echo "::error::no timing results in $rpt"; exit 1; }
+          if grep -qE "Worst-case .* slack is -|Timing requirements not met" "$rpt"; then
+            echo "::error::timing not met: this bitstream must not be published"
+            exit 1
+          fi
+          grep -iE "unconstrained (input|output|clock)" "$rpt" | head || true
+
+      - name: Date the .rbf
+        run: |
+          mkdir -p out
+          cp ${{ matrix.dir }}/${{ matrix.project }}.rbf "out/${{ matrix.project }}_$(date +%Y%m%d).rbf"
+          sha256sum out/*.rbf
+          grep -A25 "Fitter Summary" ${{ matrix.dir }}/${{ matrix.project }}.fit.summary || cat ${{ matrix.dir }}/${{ matrix.project }}.fit.summary
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.project }}-rbf
+          path: out/*.rbf
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.rbf
+
+      - name: Keep the Quartus reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.project }}-reports
+          path: |
+            ${{ matrix.dir }}/*.rpt
+            ${{ matrix.dir }}/*.summary
+          if-no-files-found: ignore

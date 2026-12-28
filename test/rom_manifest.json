@@ -1,0 +1,24 @@
+[
+  {"model":"series3","machine":"psion3","file":"s3_v1.91f_multi.bin","size":524288,"crc32":"2d6846d8","sha1":"cf427216e37930e5edf33fe6c29b551d12e3971a"},
+  {"model":"series3","machine":"psion3","file":"s3_v1.80f_multi.bin","size":524288,"crc32":"e30cc1ab","sha1":"b349465683ecaebc31b4188469b7c73c7eec00f8"},
+  {"model":"series3","machine":"psion3","file":"3504-3002-01_19-11-91v1.77f_eng.bin","size":131072,"crc32":"73ba99fa","sha1":"1b3f7b2da9cc2f189e88a9aa01fdb6fad7598925"},
+  {"model":"series3","machine":"psion3","file":"3504-3001-01_19-11-91v1.77f_eng.bin","size":262144,"crc32":"e868c250","sha1":"48cce7dd219fb776bffe247c48ba070a89bff121"},
+  {"model":"series3s","machine":"psion3s","file":"s3_v1.91f_eng.bin","size":524288,"crc32":"8b4cfa7a","sha1":"582ffba8ec81960b2db283ef0c280a6d8444414f"},
+  {"model":"pocketbook","machine":"pocketbk","file":"pb_v1.91f_acn.bin","size":524288,"crc32":"875a804b","sha1":"9db07b3de9bcb9cc0c56c9a6fb35b9653eba68b3"},
+  {"model":"pocketbook","machine":"pocketbk","file":"acspell.bin","size":524288,"crc32":"2e55032a","sha1":"560a425a19b3f3d12da9a0e2127f2c67aa829082"},
+
+  {"model":"series3a","machine":"psion3a","file":"s3a_v3.22f_eng.bin","size":1048576,"crc32":"fafa3820","sha1":"c1a320b43280cfdb74fc1cb1363fca88dd187487"},
+  {"model":"series3a-2m","machine":"psion3a2","file":"s3a_v3.40f_eng.bin","size":2097152,"crc32":"f0adf12c","sha1":"3eb4e7f1fc5611a4d6e65d27d336969ebae94395"},
+  {"model":"series3a-2m-us","machine":"psion3a2_us","file":"s3a_v3.40f_usa.bin","size":2097152,"crc32":"6028294b","sha1":"9dfcb02af268797a15b070ac62e29689f2d18c86"},
+  {"model":"series3a-2m-it","machine":"psion3a2_it","file":"s3a_v3.40f_ita.bin","size":2097152,"crc32":"0e54df7b","sha1":"c4ed29db1c799fda53acf909a5ef553b4953dc32"},
+  {"model":"series3a-2m-de","machine":"psion3a2_de","file":"s3a_v3.41f_deu.bin","size":2097152,"crc32":"1f21cb0a","sha1":"fbb9c3356cf8b1d89b8cf50fc12175568c74ce3e"},
+  {"model":"series3a-2m-ru","machine":"psion3a2_ru","file":"s3a_v3.43f_rus.bin","size":2097152,"crc32":"ada4da36","sha1":"24953197f5175596593e5e4045846812ca9b82e3"},
+  {"model":"pocketbook2","machine":"pocketbk2","file":"pb2_v1.30f_acn.bin","size":2097152,"crc32":"d7ba3a50","sha1":"2d29a7ac5ec4d6bf63bd7d93cc3763e0f9763136"},
+
+  {"model":"series3c","machine":"psion3c","file":"oak_v5.20f_eng.bin","size":2097152,"crc32":"d8e672ca","sha1":"23e7570ddbecbfd50953ce6a6b7ead7128814402"},
+  {"model":"series3c-de","machine":"psion3c_de","file":"oak_v5.23f_deu.bin","size":2097152,"crc32":"3b53f7e8","sha1":"0fb0a0a2c713d007b564b9ea9213cff95765495d","optional":true},
+
+  {"model":"series3mx","machine":"psion3mx","file":"maple_v6.16f_uk.bin","size":2097152,"crc32":"10011d9d","sha1":"8c657414513ed57ccf6beddc65dca1fe5ab600fb"},
+  {"model":"series3mx-nl","machine":"psion3mx_nl","file":"maple_v6.17f_nl.bin","size":2097152,"crc32":"900752c8","sha1":"7fee6ac2d386f61c7a01cf91033a79a9c2532c6e"},
+  {"model":"series3mx-fr","machine":"psion3mx_fr","file":"maple_v6.20f_fre.bin","size":2097152,"crc32":"b4fc57f4","sha1":"26588937d811adf08b973a0188927707d1f6a6e4"}
+]

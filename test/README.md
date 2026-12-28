@@ -1,0 +1,32 @@
+# Screen tests
+
+Every menu entry of every application of every ROM is opened on a real MiSTer
+and in MAME with the same keys, and the pictures are compared. The pictures are
+also the guide in [docs/applications.md](../docs/applications.md).
+
+| File | Purpose |
+|---|---|
+| `psirun.py` | runs everything; `--help` lists the commands |
+| `steps/<version>/<application>.<n>.steps` | one cold start each: keys, `~seconds`, `@picture` |
+| `misterctl.py` | plays step files on the MiSTer: keyboard, core loading, screenshots |
+| `mame/walk.lua`, `apps.lua` | finds the menus of an application and writes its step files |
+| `mame/play.lua` | plays a step file in MAME |
+| `screen.py` | compares pictures as LCD grey levels |
+| `menus.py`, `font.json` | read titles and entries from a picture of a menu |
+| `guide.py` | writes `docs/screens/` |
+| `verify_roms.py`, `rom_manifest.json` | check ROM files |
+| `report_timing.tcl` | timing report of a Quartus build |
+
+```sh
+export PSION_ROMS=/path/to/roms MAME_ROMS=/path/to/mame/roms
+export MISTER_HOST=... MISTER_PASSWORD=...
+python3 test/psirun.py hw --rbf output_files      # all versions; or name some: s3a-340-eng 's3c-*/word'
+python3 test/psirun.py mame
+python3 test/psirun.py compare
+python3 test/guide.py
+python3 test/psirun.py tidy
+```
+
+The MiSTer run uses its own copies of the core and the ROM (`PsionTest`,
+`psiontest.*`) and leaves nothing behind after `tidy`. It needs `sshpass`.
+The step files hold no ROM data.

@@ -1,0 +1,50 @@
+# Psion firmware and memory images are never kept here
+*.bin
+*.rom
+*.zip
+*.sav
+*.ssd
+
+# Bitstreams: releases/ only
+*.rbf
+!releases/*.rbf
+*.sof
+*.pof
+*.rpd
+
+# Simulation and test output
+sim/obj_*
+test/results/
+test/roms/
+*.ppm
+*.vcd
+*.vvp
+__pycache__/
+*.pyc
+
+# Quartus output
+db/
+incremental_db/
+greybox_tmp/
+output_files/
+simulation/
+hc_output/
+hps_isw_handoff/
+.qsys_edit/
+PLLJ_PLLSPE_INFO.txt
+c5_pin_model_dump.txt
+/build_id.v
+*.qws
+*.qdf
+*.rpt
+*.smsg
+*.summary
+*.done
+*.jdi
+*.pin
+*.cdf
+*.bak
+*.orig
+*.rej
+*~
+.DS_Store
