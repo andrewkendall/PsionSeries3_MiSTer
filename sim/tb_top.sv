@@ -185,7 +185,7 @@ module tb_top;
 		begin
 			bad = 0;
 			for (k = 0; k < RAM; k = k + 1)
-				if ((k < 32'h1000 || k >= 32'h1010) && top.hps_io.f0[k] !== (s == 0 ? 8'h00 : pat(k, s))) bad = bad + 1;
+				if ((k < 32'h1000 || k >= 32'h100E) && top.hps_io.f0[k] !== (s == 0 ? 8'h00 : pat(k, s))) bad = bad + 1;
 			check(bad == 0, what);
 		end
 	endtask

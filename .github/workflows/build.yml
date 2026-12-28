@@ -78,12 +78,19 @@ jobs:
             /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
           df -h /
 
+      # A placement can miss timing by chance: try up to three and keep the first
+      # that meets it. The timing gate below judges what is left.
       - name: Compile
         run: |
-          echo >> ${{ matrix.project }}.qsf
-          echo "set_global_assignment -name SEED ${{ github.event.inputs.seed || '1' }}" >> ${{ matrix.project }}.qsf
-          docker run --rm -v "$PWD:/build" -w /build "$QUARTUS_IMAGE" \
-            quartus_sh --flow compile ${{ matrix.project }}
+          first=${{ github.event.inputs.seed || '1' }}
+          for seed in $first $((first + 1)) $((first + 2)); do
+            printf '\nset_global_assignment -name SEED %s\n' "$seed" >> ${{ matrix.project }}.qsf
+            docker run --rm -v "$PWD:/build" -w /build "$QUARTUS_IMAGE" \
+              quartus_sh --flow compile ${{ matrix.project }}
+            echo "fitter seed $seed"
+            grep -qE "Worst-case .* slack is -|Timing requirements not met" \
+              ${{ matrix.dir }}/${{ matrix.project }}.sta.rpt || break
+          done
           ls -l ${{ matrix.dir }}
 
       - name: Worst timing paths

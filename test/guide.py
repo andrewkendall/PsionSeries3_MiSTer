@@ -24,7 +24,17 @@ LANGUAGE = {"eng": "English", "fra": "French", "fre": "French", "deu": "German",
 OTHER = {"system.home": "After a cold start", "screen": "Opened", "help": "Help", "new": "New recording",
          "nomenu": "Menu key", "agenda.entry": "New entry", "keys.home": "Psion + left: start of line",
          "keys.end": "Psion + right: end of line", "keys.pgup": "Psion + up: page up", "keys.off": "Psion + 1: off",
-         "keys.on": "Esc: on again", "keys.on_f1": "Off, then on with the System button"}
+         "keys.on": "Esc: on again", "keys.on_f1": "Off, then on with the System button",
+         "pack.home": "A blank pack in drive A", "pack.format": "System, Format disk", "pack.ask": "Confirm",
+         "pack.formatted": "Formatted", "pack.copy": "Copy a document to the pack", "pack.copied": "Copied",
+         "pack.info": "Disk info", "pack.select": "The copy, below its application", "pack.open": "Opened from the pack",
+         "pack.closed": "Changed and closed", "pack.again": "Opened again"}
+HEADING = {"keys": "Keyboard and switching off", "pack": "RAM packs"}
+TESTS_ONLY = ("wake",)                                       # of no interest to a reader
+
+
+def heading(app):
+    return HEADING.get(app, app.capitalize())
 
 
 def name(tag):
@@ -49,6 +59,8 @@ def page(source, tag):
                    key=lambda f: (order.get(f.name.split(".")[0], 99), int(f.name.split(".")[1])))
     missing = []
     for f in files:
+        if f.name.split(".")[0] in TESTS_ONLY:
+            continue
         for shot in re.findall(r"@(\S+)", f.read_text()):
             picture = psirun.RESULTS / source / tag / f.stem / (shot + ".png")
             if not picture.exists():
@@ -78,9 +90,9 @@ def page(source, tag):
 
     apps = [a for a in v.apps if a in shots] + [a for a in shots if a not in v.apps]
     out += ["ROM `%s`, bitstream `%s`. Back to [all systems](../applications.md)." % (v.rom, v.image), "",
-            " · ".join("[%s](#%s)" % (a.capitalize(), a) for a in apps), ""]
+            " · ".join("[%s](#%s)" % (heading(a), heading(a).lower().replace(" ", "-")) for a in apps), ""]
     for app in apps:
-        out += ["## " + app.capitalize(), ""]
+        out += ["## " + heading(app), ""]
         by_menu, plain = collections.OrderedDict(), []
         for shot, path in shots[app].items():
             m = re.fullmatch(r"\w+\.m(\d+)(?:\.i(\d+))?", shot)
