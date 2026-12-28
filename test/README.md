@@ -15,7 +15,7 @@ also the guide in [docs/applications.md](../docs/applications.md).
 | `menus.py`, `font.json` | read titles and entries from a picture of a menu |
 | `guide.py` | writes `docs/screens/` |
 | `verify_roms.py`, `rom_manifest.json` | check ROM files |
-| `report_timing.tcl` | timing report of a Quartus build |
+| `report_timing.tcl`, `check_timing.py` | timing report of a Quartus build, and whether it is complete and met |
 
 ```sh
 export PSION_ROMS=/path/to/roms MAME_ROMS=/path/to/mame/roms

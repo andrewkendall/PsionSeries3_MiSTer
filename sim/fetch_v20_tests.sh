@@ -15,6 +15,9 @@ BASE="https://raw.githubusercontent.com/$REPO/$COMMIT/$DIR"
 # The names are kept here: listing them through GitHub's API is rate limited.
 tr -s ' \n' '\n' < "$(dirname "$0")/v20_opcodes.txt" | sed '/^$/d; s/$/.MOO.gz/' > "$OUT/list"
 xargs -P 8 -I{} sh -c '[ -s "$1/{}" ] || { curl -fsSL --retry 3 -r 0-307199 -o "$1/{}.part" "$2/{}" && mv "$1/{}.part" "$1/{}"; }' _ "$OUT" "$BASE" < "$OUT/list"
-[ -s "$OUT/metadata.json" ] || { curl -fsSL --retry 3 -o "$OUT/metadata.json.part" "$BASE/metadata.json" && mv "$OUT/metadata.json.part" "$OUT/metadata.json"; }
+if [ ! -s "$OUT/metadata.json" ]; then
+  curl -fsSL --retry 3 -o "$OUT/metadata.json.part" "$BASE/metadata.json"
+  mv "$OUT/metadata.json.part" "$OUT/metadata.json"
+fi
 echo "$(ls "$OUT" | grep -c 'MOO.gz$') of $(wc -l < "$OUT/list" | tr -d ' ') opcode files in $OUT"
 [ "$(ls "$OUT" | grep -c 'MOO.gz$')" = "$(wc -l < "$OUT/list" | tr -d ' ')" ]

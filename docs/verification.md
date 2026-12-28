@@ -45,3 +45,5 @@ running on a DE10-Nano, by the same run.
 The build fails if any path misses timing in any corner, or if the SDRAM input
 registers are not the ones the constraints were written for
 ([`Psion.sdc`](../Psion.sdc), [`test/report_timing.tcl`](../test/report_timing.tcl)).
+[`test/check_timing.py`](../test/check_timing.py) wants a finished report with every
+slack in all four corners; anything missing counts as a failure.

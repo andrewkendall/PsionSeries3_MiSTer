@@ -92,6 +92,8 @@ case "${1:-check}" in
     export PSION_SYNCED=1
     list="lint sdram memtest memreal memrealmx dma top asic ssd keyboard codec condor"
     [ -f "$V20/metadata.json" ] && list="$list v20" || echo "v20: skipped, run sim/fetch_v20_tests.sh first"
+    # Asked for by name and not there is a failure, not a skip.
+    if [ -n "$PSION_V20_DIR" ] && [ ! -f "$V20/metadata.json" ]; then echo "CHECKS FAILED"; exit 1; fi
     fail=0; pids=""
     for t in $list; do "$SRC/sim/build.sh" $t > "check.$t" 2>&1 & pids="$pids $!:$t"; done
     for p in $pids; do

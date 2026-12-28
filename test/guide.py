@@ -21,7 +21,10 @@ MACHINE = {"psion3": "Series 3", "psion3s": "Series 3s", "pocketbk": "Pocket Boo
            "psion3a": "Series 3a", "psion3a2": "Series 3a 2M", "psion3c": "Series 3c", "psion3mx": "Series 3mx"}
 LANGUAGE = {"eng": "English", "fra": "French", "fre": "French", "deu": "German", "esp": "Spanish", "ita": "Italian",
             "usa": "US English", "rus": "Russian", "dut": "Dutch", "acn": "Acorn"}
-OTHER = {"system.home": "After a cold start", "screen": "Opened", "help": "Help", "new": "New recording",
+OTHER = {"logo.language": "First start: choose a language", "logo.screen": "Start-up",
+         "show.range": "Sheet: cells for a graph", "show.graph": "Sheet: the graph", "show.week": "Agenda: a week",
+         "show.year": "Agenda: the year", "show.jotter": "Jotter: a note",
+         "system.home": "After a cold start", "screen": "Opened", "help": "Help", "new": "New recording",
          "nomenu": "Menu key", "agenda.entry": "New entry", "keys.home": "Psion + left: start of line",
          "keys.end": "Psion + right: end of line", "keys.pgup": "Psion + up: page up", "keys.off": "Psion + 1: off",
          "keys.on": "Esc: on again", "keys.on_f1": "Off, then on with the System button",
@@ -29,7 +32,7 @@ OTHER = {"system.home": "After a cold start", "screen": "Opened", "help": "Help"
          "pack.formatted": "Formatted", "pack.copy": "Copy a document to the pack", "pack.copied": "Copied",
          "pack.info": "Disk info", "pack.select": "The copy, below its application", "pack.open": "Opened from the pack",
          "pack.closed": "Changed and closed", "pack.again": "Opened again"}
-HEADING = {"keys": "Keyboard and switching off", "pack": "RAM packs"}
+HEADING = {"logo": "Starting up", "show": "With documents", "keys": "Keyboard and switching off", "pack": "RAM packs"}
 TESTS_ONLY = ("wake",)                                       # of no interest to a reader
 
 
@@ -88,7 +91,7 @@ def page(source, tag):
             out.append("| " + " | ".join("%s<br>%s" % (c[1], c[0]) if c[1] else "" for c in row) + " |")
         out.append("")
 
-    apps = [a for a in v.apps if a in shots] + [a for a in shots if a not in v.apps]
+    apps = [a for a in ("logo",) if a in shots] + [a for a in v.apps if a in shots] + [a for a in shots if a not in v.apps and a != "logo"]
     out += ["ROM `%s`, bitstream `%s`. Back to [all systems](../applications.md)." % (v.rom, v.image), "",
             " · ".join("[%s](#%s)" % (heading(a), heading(a).lower().replace(" ", "-")) for a in apps), ""]
     for app in apps:

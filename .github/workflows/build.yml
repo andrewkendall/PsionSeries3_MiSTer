@@ -2,7 +2,8 @@ name: Check and build
 
 # Runs lint and every self-checking simulation, then compiles the three core
 # images in Quartus 17.0. A build that misses timing in any corner fails.
-# Each dated .rbf is kept as an artifact, and attached to the release on tags.
+# Each dated .rbf is kept as an artifact. A release is made from the artifacts that
+# were tested on a MiSTer; tagging builds nothing.
 #
 # No ROMs are needed: the bitstreams load firmware at runtime.
 #
@@ -12,14 +13,15 @@ name: Check and build
 on:
   push:
     branches: [ main ]
-    tags: [ 'v*' ]
-    paths-ignore:      # these do not change the bitstreams
-      - '**/*.md'
-      - 'docs/**'
-      - 'profiles/**'
-      - 'releases/**'
-      - 'test/**'
-      - '!test/report_timing.tcl'
+    paths:             # not for what does not change the bitstreams
+      - '**'
+      - '!**/*.md'
+      - '!docs/**'
+      - '!profiles/**'
+      - '!releases/**'
+      - '!test/**'
+      - 'test/report_timing.tcl'
+      - 'test/check_timing.py'
   pull_request:
   workflow_dispatch:
     inputs:
@@ -33,7 +35,7 @@ env:
   VERILATOR_IMAGE: verilator/verilator:v5.052
 
 permissions:
-  contents: write      # attach the bitstreams to a release
+  contents: read
 
 jobs:
   check:
@@ -81,15 +83,17 @@ jobs:
       # A placement can miss timing by chance: try up to three and keep the first
       # that meets it. The timing gate below judges what is left.
       - name: Compile
+        env:
+          SEED: ${{ github.event.inputs.seed || '1' }}
         run: |
-          first=${{ github.event.inputs.seed || '1' }}
+          first=$((10#$SEED))
           for seed in $first $((first + 1)) $((first + 2)); do
             printf '\nset_global_assignment -name SEED %s\n' "$seed" >> ${{ matrix.project }}.qsf
+            sudo rm -rf ${{ matrix.dir }}      # root's, from the container
             docker run --rm -v "$PWD:/build" -w /build "$QUARTUS_IMAGE" \
               quartus_sh --flow compile ${{ matrix.project }}
             echo "fitter seed $seed"
-            grep -qE "Worst-case .* slack is -|Timing requirements not met" \
-              ${{ matrix.dir }}/${{ matrix.project }}.sta.rpt || break
+            if python3 test/check_timing.py ${{ matrix.dir }}/${{ matrix.project }}.sta.rpt; then break; fi
           done
           ls -l ${{ matrix.dir }}
 
@@ -103,9 +107,7 @@ jobs:
       - name: Timing gate
         run: |
           rpt=${{ matrix.dir }}/${{ matrix.project }}.sta.rpt
-          grep -E "Worst-case .* slack is" "$rpt" | sort -u
-          grep -qE "Worst-case setup slack is" "$rpt" || { echo "::error::no timing results in $rpt"; exit 1; }
-          if grep -qE "Worst-case .* slack is -|Timing requirements not met" "$rpt"; then
+          if ! python3 test/check_timing.py "$rpt"; then
             echo "::error::timing not met: this bitstream must not be published"
             exit 1
           fi
@@ -123,12 +125,6 @@ jobs:
           name: ${{ matrix.project }}-rbf
           path: out/*.rbf
           if-no-files-found: error
-
-      - name: Attach to the release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: out/*.rbf
 
       - name: Keep the Quartus reports
         if: always()
