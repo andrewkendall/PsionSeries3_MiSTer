@@ -41,9 +41,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Keep the CPU recordings between runs
+        uses: actions/cache@v4
+        with:
+          path: v20
+          key: v20-${{ hashFiles('sim/fetch_v20_tests.sh', 'sim/v20_opcodes.txt') }}
+
       - name: Lint and simulations
         run: |
-          docker run --rm --entrypoint bash -v "$PWD:/work" -w /work "$VERILATOR_IMAGE" -c '
+          docker run --rm --entrypoint bash -v "$PWD:/work" -w /work -e PSION_V20_DIR=/work/v20 "$VERILATOR_IMAGE" -c '
             set -e
             apt-get update -qq
             apt-get install -y -qq ghdl iverilog rsync curl zlib1g-dev > /dev/null
