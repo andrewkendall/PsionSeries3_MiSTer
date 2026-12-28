@@ -3,7 +3,9 @@
 
 A step file (steps/<version>/<app>.<n>.steps) is one cold boot: keys, waits
 (~seconds) and screenshots (@name). mame/walk.lua writes them by opening every
-item of every menu; hand-written cases live in steps/<version>/ too.
+item of every menu; hand-written cases live in steps/<version>/ too. A case
+called "pack" starts with a blank 128K RAM pack in drive A, and the files the
+Psion leaves on it are compared as well.
 
   psirun.py explore [VERSION/APP ...]   write step files by walking the menus in MAME
   psirun.py hw      [VERSION/APP ...]   play them on the MiSTer (MISTER_HOST, MISTER_PASSWORD)
@@ -37,6 +39,7 @@ RESULTS = Path(os.environ.get("PSION_RESULTS", HERE / "results"))
 ROMS = Path(os.environ.get("PSION_ROMS", HERE / "roms"))
 MAME_ROMS = os.environ.get("MAME_ROMS", str(ROMS / "mame"))
 REMOTE = "/tmp/psion-test"
+PACK_SIZE = 128 * 1024
 JOBS = int(os.environ.get("PSION_JOBS", "6"))
 
 Version = collections.namedtuple("Version", "machine bios image core profile rom layout first_keys apps ssd")
@@ -99,7 +102,7 @@ def step_files(patterns):
 
 # ------------------------------------------------------------------- MAME
 
-def mame(tag, workdir, script, env):
+def mame(tag, workdir, script, env, pack=False):
     v = VERSIONS[tag]
     shutil.rmtree(workdir, ignore_errors=True)
     workdir.mkdir(parents=True)
@@ -109,6 +112,9 @@ def mame(tag, workdir, script, env):
                "-autoboot_delay", "0", "-autoboot_script", str(HERE / "mame" / script)]
     if v.bios:
         command[2:2] = ["-bios", v.bios]
+    if pack:
+        (workdir / "pack.rom").write_bytes(bytes(PACK_SIZE))
+        command += ["-ssd1", str(workdir / "pack.rom")]
     with open(workdir / "log", "w") as log:
         subprocess.run(command, env={**os.environ, "HERE": str(HERE / "mame"), "OUT": str(workdir), **env},
                        stdout=log, stderr=subprocess.STDOUT, cwd=workdir, timeout=900)
@@ -165,7 +171,7 @@ def cmd_mame(args):
         env = {"STEPS": str(path)}
         if (hw / "start").exists():
             env["PSION_RTC"] = (hw / "start").read_text().strip()
-        mame(tag, RESULTS / "mame" / tag / path.stem, "play.lua", env)
+        mame(tag, RESULTS / "mame" / tag / path.stem, "play.lua", env, path.stem.startswith("pack."))
         return "%s/%s" % (tag, path.stem)
     jobs = [(t, f) for t, files in step_files(args.case).items() for f in files]
     with concurrent.futures.ThreadPoolExecutor(JOBS) as pool:
@@ -228,6 +234,10 @@ def deploy(m, tag, rbf):
                         '  <file delay="1" type="f" index="1" path="psiontest.pro"/>\n' + ssd +
                         '  <file delay="1" type="f" index="0" path="psiontest.bin"/>\n</mistergamedescription>\n')
     m.put([launcher], REMOTE + "/psiontest.mgl")
+    launcher.write_text(launcher.read_text().replace(
+        '  <file delay="1" type="f" index="0"',
+        '  <file delay="1" type="s" index="1" path="psiontest_a.ssd"/>\n  <file delay="1" type="f" index="0"'))
+    m.put([launcher], REMOTE + "/psiontest_pack.mgl")
 
 
 def cmd_tidy(_args):
@@ -263,6 +273,39 @@ def cmd_hw(args):
         print("%s: player finished %s" % (tag, status), flush=True)
 
 
+def pack_files(image):
+    """{path: contents} of the FAT12 file system on a pack."""
+    d = image.read_bytes()
+    word = lambda a: d[a] | d[a + 1] << 8
+    size, cluster, fat = word(11), d[13], word(14) * word(11)
+    root = fat + d[16] * word(22) * size
+    data = root + word(17) * 32
+    found = {}
+
+    def chain(n):
+        out = b""
+        while 2 <= n < 0xFF0:
+            start = data + (n - 2) * cluster * size
+            out += d[start:start + cluster * size]
+            n = word(fat + n * 3 // 2) >> (4 * (n & 1)) & 0xFFF
+        return out
+
+    def folder(entries, path):
+        for e in (entries[i:i + 32] for i in range(0, len(entries), 32)):
+            if e[0] in (0, 0xE5, 0x2E) or e[11] & 8:
+                continue
+            name = path + e[:8].decode("latin1").strip() + "." + e[8:11].decode("latin1").strip()
+            contents = chain(e[26] | e[27] << 8)
+            if e[11] & 16:
+                folder(contents, name + "/")
+            else:
+                found[name] = contents[:int.from_bytes(e[28:32], "little")]
+
+    if size:
+        folder(d[root:data], "")
+    return found
+
+
 def cmd_compare(args):
     worst = []
     for tag, files in step_files(args.case).items():
@@ -274,6 +317,10 @@ def cmd_compare(args):
                 a, b = hw / (token[1:] + ".png"), ref / (token[1:] + ".png")
                 name = "%s/%s %s" % (tag, f.stem, token[1:])
                 worst.append((10 ** 6 if not (a.exists() and b.exists()) else screen.difference(a, b), name))
+            if f.stem.startswith("pack."):
+                a, b = pack_files(hw / "pack.ssd"), pack_files(ref / "pack.rom")
+                print("%s/%s: %d files on the pack, %s" % (tag, f.stem, len(b), "the same" if a == b and b else
+                      "DIFFERENT: %s, MAME %s" % ({k: len(v) for k, v in a.items()}, {k: len(v) for k, v in b.items()})))
     worst.sort(reverse=True)
     for n, name in worst[:args.show]:
         print("%7d  %s" % (n, name))

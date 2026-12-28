@@ -103,7 +103,14 @@ def play(outdir, launcher, files):
         for path in files:
             case = os.path.join(outdir, os.path.basename(path).rsplit(".", 1)[0])
             os.makedirs(case, exist_ok=True)
-            command("load_core " + launcher)
+            pack = ""
+            if os.path.basename(path).startswith("pack."):      # starts with a blank RAM pack
+                games = max(glob.glob("/media/fat/games/Psion3*/psiontest.pro"), key=os.path.getmtime)
+                pack = os.path.join(os.path.dirname(games), "psiontest_a.ssd")
+                with open(pack, "wb") as stream:
+                    stream.write(bytes(128 * 1024))
+            start = launcher.replace(".mgl", "_pack.mgl") if pack else launcher
+            command("load_core " + start)
             with open(case + "/start", "w") as stream:
                 stream.write("%d\n" % time.time())
             tokens = open(path).read().split()
@@ -115,9 +122,12 @@ def play(outdir, launcher, files):
                 elif token[0] == "@":
                     take_shot("%s/%s.png" % (case, token[1:]))
                 elif token == "!reload":
-                    command("load_core " + launcher)
+                    command("load_core " + start)
                 else:
                     keyboard.chord(token.split("+"))
+            if pack:
+                time.sleep(3)      # the core writes changed blocks half a second later
+                shutil.copy(pack, case + "/pack.ssd")
             open(case + "/done", "w").close()
     finally:
         keyboard.close()

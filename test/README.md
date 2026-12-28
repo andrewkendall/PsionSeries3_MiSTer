@@ -30,3 +30,9 @@ python3 test/psirun.py tidy
 The MiSTer run uses its own copies of the core and the ROM (`PsionTest`,
 `psiontest.*`) and leaves nothing behind after `tidy`. It needs `sshpass`.
 The step files hold no ROM data.
+
+## Packs
+
+A case called `pack` starts with a blank 128K RAM pack in drive A: format it, copy
+a document to it, open it from there, change it, open it again. `compare` also
+reads the files off both packs and expects the same contents.

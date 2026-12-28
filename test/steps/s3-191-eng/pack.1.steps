@@ -1,0 +1,4 @@
+~14 ENTER ~20 @pack.home PSION+F ~1.2 LEFT ~0.8 @pack.format ENTER ~2.5 @pack.ask Y ~12 @pack.formatted
+ESC ~0.5 F3 ~2.4 K E P T SPACE O N SPACE A SPACE P A C K ~0.6 PSION+X ~2.5 RIGHT ~0.5 PSION+C ~1.5
+DOWN DOWN DOWN ~0.5 LEFT ~0.8 @pack.copy ENTER ~3 @pack.copied PSION+K ~1.5 A ~1 @pack.info ESC ~0.8
+DOWN ~0.6 @pack.select ENTER ~3 @pack.open SPACE A N D SPACE C H A N G E D ~0.6 PSION+X ~3 @pack.closed DOWN ~0.6 ENTER ~3 @pack.again
