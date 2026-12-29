@@ -106,6 +106,7 @@ The screenshots show the core running on a MiSTer. The [guide](docs/applications
 | | |
 |---|---|
 | [Screenshots by system and application](docs/applications.md) | images from the hardware tests |
+| [Setup](docs/setup.md) | installation through SSH, system ROMs and SSD packs |
 | [Models and firmware](docs/models.md) | ROM files, firmware versions and differences between models |
 | [Keyboard](docs/keyboard.md) | PC equivalents of Psion keys and differences between languages |
 | [Limitations](docs/limitations.md) | what is not implemented |
@@ -117,6 +118,10 @@ The screenshots show the core running on a MiSTer. The [guide](docs/applications
 Use a DE10-Nano, a keyboard and an SDRAM module with a capacity of at least 32 MB.
 
 ## Installation
+
+[Setup](docs/setup.md) gives the full procedure with commands, file names and checksums.
+An AI assistant with SSH access to your MiSTer can do it for you. Give it the address of this repository, the IP address of
+your MiSTer and the location of your ROM files.
 
 Extract the ZIP file for the [latest release](https://github.com/andrewkendall/PsionSeries3_MiSTer/releases/latest)
 to the SD card. Alternatively, copy the files and folder to the locations in the table.
