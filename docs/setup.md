@@ -167,7 +167,7 @@ The Series 3 first shows a list of languages. Press Enter to select English.
 This command gets a screenshot. For the Series 3, use the folder `Psion3`. For the Series 3mx, use `Psion3mx`.
 
 ```sh
-ssh root@MISTER_IP python3 - Psion3a > screen.png <<'PY'
+ssh root@MISTER_IP python3 - Psion3a > screen.png.tmp <<'PY' && mv screen.png.tmp screen.png
 import pathlib, sys, time
 folder = pathlib.Path("/media/fat/screenshots") / sys.argv[1]
 before = set(folder.glob("*.png"))
@@ -176,7 +176,7 @@ for _ in range(100):
     time.sleep(0.1)
     for path in set(folder.glob("*.png")) - before:
         data = path.read_bytes()
-        if data.endswith(b"IEND\xaeB`\x82"):
+        if data.startswith(b"\x89PNG\r\n\x1a\n") and data.endswith(bytes.fromhex("0000000049454e44ae426082")):
             sys.stdout.buffer.write(data)
             sys.exit()
 sys.exit("There is no new screenshot")
