@@ -48,6 +48,14 @@ Auto tells the two sizes of Series 3a ROM apart, and nothing else. After another
 machine set it back to Auto, or a Series 3a starts with the RAM or chips of the other one.
 The core runs a ROM only when all of it has arrived.
 
+Until the Psion's own screen appears, the picture is one plain colour:
+
+| Colour | Meaning |
+|---|---|
+| Blue | No ROM has been loaded. Normal for a few seconds after the start; if it stays, the ROM is missing, has another name or is not complete |
+| Grey | The machine is held in reset while a file loads |
+| Red | The clock of the core has not started. This is a fault |
+
 [`releases/MiSTer.ini-section.txt`](releases/MiSTer.ini-section.txt) has optional
 video settings.
 
