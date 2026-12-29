@@ -45,7 +45,7 @@ the **Psion** entries under **Computer**; each one expects the ROM of its name.
 
 A ROM can also be loaded from the menu of the core. Choose its **Machine** first:
 Auto tells the two sizes of Series 3a ROM apart, and nothing else. After another
-machine set it back to Auto, or a Series 3a starts with the wrong amount of RAM.
+machine set it back to Auto, or a Series 3a starts with the RAM or chips of the other one.
 The core runs a ROM only when all of it has arrived.
 
 [`releases/MiSTer.ini-section.txt`](releases/MiSTer.ini-section.txt) has optional

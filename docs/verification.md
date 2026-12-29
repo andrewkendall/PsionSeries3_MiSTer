@@ -15,8 +15,8 @@ local check says so and leaves those three out; on GitHub that is a failure.
 |---|---|
 | `lint` | Verilator lint of the three builds; every source file is in `files.qip` |
 | `v20` | The CPU against [recordings of a real NEC V20](https://github.com/SingleStepTests/v20): registers, defined flags, memory writes and I/O of the instructions in [`v20_opcodes.txt`](../sim/v20_opcodes.txt). `POLL`, `HLT` and the undefined opcodes have no recordings |
-| `v20irq` | The same instructions with an interrupt or NMI arriving at a random moment. Left out: cases where the handler would overwrite recorded memory, and instructions that set the interrupt flag themselves |
-| `v20trap` | The same instructions single-stepped; order of NMI, INT and single-step |
+| `v20irq` | The same instructions with an interrupt or NMI arriving at a random moment. Left out: `PUSHF`, `POPF`, `IRET`, `CLI`, `STI`, and cases where the handler would overwrite recorded memory |
+| `v20trap` | The same instructions single-stepped; order of NMI, INT and single-step. Left out as well: software interrupts and loads of segment registers; `STI` is in |
 | `sdram` | Command spacing, refresh and read capture of the SDRAM controller at both clocks, over the range of chip and board delays |
 | `memtest`, `memreal`, `memrealmx` | The memory arbiter on a simple model and on the real controller with a pin-level chip |
 | `dma` | Restoring and saving `.sav` files and packs: missing, short, odd-sized and read-only files, replacement in mid-transfer |
@@ -35,7 +35,7 @@ psion_sim --rom oak_v5.20f_eng.bin --profile 3c --frames 2400 --shot 2399:screen
 ```
 
 Profiles are `3a`, `3a2`, `pb2` and `3c`, `3mx` with `psionmx`, and `s3`, `s3s` and
-`pb` with `psion3`. The last line counts instructions with the prefix `0F` that the
+`pb` with `psion3`. The line `done:` counts instructions with the prefix `0F` that the
 CPU does not have (`bad0f`): none in the first 36 seconds of any of the eight
 machines, which is as far as the System screen, or the choice of language.
 

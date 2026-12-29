@@ -121,7 +121,7 @@ def page(source, tag):
             menu, items, title = by_menu[n], [], ""
             if 0 in menu:
                 title, items = menus.title(menu[0][1]), menus.read(menu[0][1])
-                if not items:
+                if not title or not items or any(not i[0] or "\ufffd" in i[0] + i[1] for i in items):
                     closed.append("%s.m%d" % (app, n))
                 if items and (title, items) in known:
                     continue                                 # the walk went round twice (Patience: other cards behind)
