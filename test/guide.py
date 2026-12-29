@@ -68,7 +68,7 @@ def page(source, tag):
     order = {app: i for i, app in enumerate(v.apps)}
     files = sorted((psirun.STEPS / tag).glob("*.steps"),
                    key=lambda f: (order.get(f.name.split(".")[0], 99), int(f.name.split(".")[1])))
-    missing, torn, closed = [], [], []
+    missing, torn, closed = [], [], []                        # closed: entries never opened, or a menu not seen
     for f in files:
         if f.name.split(".")[0] in TESTS_ONLY:
             continue
@@ -89,7 +89,7 @@ def page(source, tag):
     def picture(shot, path):
         rows = screen.lcd(path)
         data = b"".join(rows)
-        if data not in seen:
+        if data not in seen or shot == "system.home":          # the overview shows this one by name
             seen[data] = shot + ".png"
             screen.write_png(images / seen[data], rows, 2 if len(rows) == 80 else 1)
         return "%s/%s" % (tag, seen[data])
@@ -121,10 +121,14 @@ def page(source, tag):
             menu, items, title = by_menu[n], [], ""
             if 0 in menu:
                 title, items = menus.title(menu[0][1]), menus.read(menu[0][1])
+                if not items:
+                    closed.append("%s.m%d" % (app, n))
                 if items and (title, items) in known:
                     continue                                 # the walk went round twice (Patience: other cards behind)
                 known.append((title, items))
                 closed += ["%s.m%d.i%d" % (app, n, i) for i in range(1, len(items) + 1) if i not in menu]
+            else:
+                closed.append("%s.m%d" % (app, n))
             out += ["### %s: %s" % (heading(app, acorn), title or "menu %d" % n), ""]
             cells = []
             for i in sorted(menu):
@@ -139,7 +143,7 @@ def page(source, tag):
 
 def overview(source, results):
     """applications.md: every system, and which has which application."""
-    tags = [t for t in psirun.VERSIONS if (WORK / "screens" / t / "system.home.png").exists()]
+    tags = [r[0] for r in results]
     every = []
     for t in tags:
         every += [a for a in psirun.VERSIONS[t].apps if a not in every]

@@ -14,15 +14,15 @@ local check says so and leaves those three out; on GitHub that is a failure.
 | Bench | What it checks |
 |---|---|
 | `lint` | Verilator lint of the three builds; every source file is in `files.qip` |
-| `v20` | The CPU against [recordings of a real NEC V20](https://github.com/SingleStepTests/v20): registers, defined flags, memory writes and I/O of every opcode |
-| `v20irq` | The same instructions with an interrupt or NMI arriving at a random moment |
+| `v20` | The CPU against [recordings of a real NEC V20](https://github.com/SingleStepTests/v20): registers, defined flags, memory writes and I/O of the instructions in [`v20_opcodes.txt`](../sim/v20_opcodes.txt). `POLL`, `HLT` and the undefined opcodes have no recordings |
+| `v20irq` | The same instructions with an interrupt or NMI arriving at a random moment. Left out: cases where the handler would overwrite recorded memory, and instructions that set the interrupt flag themselves |
 | `v20trap` | The same instructions single-stepped; order of NMI, INT and single-step |
 | `sdram` | Command spacing, refresh and read capture of the SDRAM controller at both clocks, over the range of chip and board delays |
 | `memtest`, `memreal`, `memrealmx` | The memory arbiter on a simple model and on the real controller with a pin-level chip |
 | `dma` | Restoring and saving `.sav` files and packs: missing, short, odd-sized and read-only files, replacement in mid-transfer |
 | `top` | The complete `Psion.sv` with MiSTer's side modelled: ROM and save loading, *Save RAM to .sav*, packs written when the menu opens, damaged ROM files, loss of PLL lock |
 | `asic` | Timers, interrupts, clock, sound FIFO and RAM decoding of ASIC1 and ASIC9 |
-| `ssd`, `condor` | Packs and the 3c/3mx serial chip |
+| `ssd`, `condor` | Packs and the serial chip of the 3c |
 | `keyboard`, `codec` | Key matrix, sound decoding and mixing |
 
 ## 2. Whole-machine simulation
@@ -31,11 +31,13 @@ local check says so and leaves those three out; on GitHub that is a failure.
 with the memory controller. It runs a real ROM, given on its command line:
 
 ```sh
-psion_sim --rom s3a_v3.22f_eng.bin --frames 600 --shot 599:screen.ppm
+psion_sim --rom oak_v5.20f_eng.bin --profile 3c --frames 2400 --shot 2399:screen.ppm
 ```
 
-It prints how many opcodes the CPU did not know. None of the machines executes one
-on the way to its System screen.
+Profiles are `3a`, `3a2`, `pb2` and `3c`, `3mx` with `psionmx`, and `s3`, `s3s` and
+`pb` with `psion3`. The last line counts instructions with the prefix `0F` that the
+CPU does not have (`bad0f`): none in the first 36 seconds of any of the eight
+machines, which is as far as the System screen, or the choice of language.
 
 ## 3. MAME
 

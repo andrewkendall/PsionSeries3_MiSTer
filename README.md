@@ -43,8 +43,9 @@ ROMs are not included. Put them in the folder of their machine:
 File names and checksums are in [docs/models.md](docs/models.md). Then start one of
 the **Psion** entries under **Computer**; each one expects the ROM of its name.
 
-A ROM can also be loaded from the menu of the core. Series 3a ROMs are
-recognised by their size; for the other machines of a bitstream choose **Machine** as well.
+A ROM can also be loaded from the menu of the core. Choose its **Machine** first:
+Auto tells the two sizes of Series 3a ROM apart, and nothing else. After another
+machine set it back to Auto, or a Series 3a starts with the wrong amount of RAM.
 The core runs a ROM only when all of it has arrived.
 
 [`releases/MiSTer.ini-section.txt`](releases/MiSTer.ini-section.txt) has optional
