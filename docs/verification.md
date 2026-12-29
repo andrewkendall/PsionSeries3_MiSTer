@@ -1,8 +1,8 @@
 # Verification
 
-The four verification methods cover individual components and the complete machine.
+The five verification methods cover individual components and the complete machine.
 The repository contains no ROM files. It contains screenshots and the letter shapes that the tests use to read menus in the screenshots.
-You need your own ROM files for the checks in sections 2, 3 and 4.
+You need your own ROM files for the checks in sections 2 to 5.
 
 ## 1. Simulation
 
@@ -51,6 +51,26 @@ The [`test/steps`](../test/steps) folder contains the step files.
 ## 4. MiSTer
 
 The same test run captures the screenshots in [applications.md](applications.md) from the core on a DE10-Nano.
+
+## 5. Software on SSD packs
+
+23 programs from 17 SSD packs were installed and opened on a MiSTer. The tests include games, dictionaries and route planners.
+[Setup](setup.md#3-add-software) shows the packs.
+
+This test found a fault that the ROM applications do not show. The core stopped a program that wrote to the first word of its own
+memory. Because of this fault, Scrabble stopped with `Exit number 60` at the start of a new game. MAME 0.289 has the same fault.
+All ROM versions put a marker in this word to find incorrect writes. Thus, the original hardware must permit the write.
+The release contains the correction, and `sim/build.sh asic` tests it.
+
+## Release files
+
+The screenshots of the ROM applications come from the build before this correction, commit 7d12eab.
+The correction in commit dbd01c0 is the only change to the hardware description between the two builds.
+The release files come from commit dbd01c0. These tests used the release files on a MiSTer:
+
+* The [setup procedure](setup.md), with the ZIP file of the release
+* The start of each launcher
+* The programs on SSD packs
 
 ## Timing
 

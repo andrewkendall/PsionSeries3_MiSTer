@@ -10,8 +10,6 @@ It operates as a <a href="https://en.wikipedia.org/wiki/Psion_Series_3">Psion Se
 <p align="center"><b><a href="docs/applications.md">Screenshots</a></b> · <a href="#installation">Installation</a> ·
 <a href="docs/models.md">ROMs</a> · <a href="docs/keyboard.md">Keyboard</a> · <a href="docs/limitations.md">Limitations</a></p>
 
-<p align="center">The first release is not available yet. The tests are not complete.</p>
-
 ## Models
 
 The core supports the Series 3, 3s, 3a, 3c and 3mx. It also supports the Acorn Pocket Book and Acorn Pocket Book II.
@@ -48,7 +46,48 @@ The core supports the Series 3, 3s, 3a, 3c and 3mx. It also supports the Acorn P
 </tr>
 </table>
 
+## Games and software on SSD packs
+
+These programs operate from images of SSD packs. The core does not include the images. [Setup](docs/setup.md#3-add-software) gives their names in MAME.
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/ssd-scrabble.png" width="400" alt="Scrabble"><br><b>Scrabble</b></td>
+<td align="center"><img src="docs/images/ssd-monopoly.png" width="400" alt="Monopoly"><br><b>Monopoly</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/ssd-chess3a.png" width="400" alt="Chess 3a"><br><b>Chess 3a</b></td>
+<td align="center"><img src="docs/images/ssd-horace.png" width="400" alt="Horace in the Mystic Woods"><br><b>Horace in the Mystic Woods</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/ssd-stigma.png" width="400" alt="Stigma"><br><b>Stigma</b></td>
+<td align="center"><img src="docs/images/ssd-popout.png" width="400" alt="PopOut"><br><b>PopOut</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/ssd-bomz.png" width="400" alt="Bomz"><br><b>Bomz</b></td>
+<td align="center"><img src="docs/images/ssd-lander.png" width="400" alt="Lander"><br><b>Lander</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/ssd-fairway.png" width="400" alt="Fairway"><br><b>Fairway</b></td>
+<td align="center"><img src="docs/images/ssd-backgammon.png" width="400" alt="Backgammon"><br><b>Backgammon</b></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/ssd-alienswarm.png" width="400" alt="Alien Swarm, Series 3"><br><b>Alien Swarm</b>, Series 3</td>
+<td align="center"><img src="docs/images/ssd-psionman.png" width="400" alt="PsionMan, Series 3"><br><b>PsionMan</b>, Series 3</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/ssd-pipemania.png" width="400" alt="PipeMania, Series 3"><br><b>PipeMania</b>, Series 3</td>
+<td align="center"><img src="docs/images/ssd-chess.png" width="400" alt="Chess, Series 3"><br><b>Chess</b>, Series 3</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/ssd-autoroute.png" width="400" alt="AutoRoute Express"><br><b>AutoRoute Express</b></td>
+<td align="center"><img src="docs/images/ssd-berlitz.png" width="400" alt="Berlitz Interpreter"><br><b>Berlitz Interpreter</b></td>
+</tr>
+</table>
+
 ## Applications
+
+The ROM of the Psion contains these applications.
 
 <table>
 <tr>
@@ -73,9 +112,9 @@ The core supports the Series 3, 3s, 3a, 3c and 3mx. It also supports the Acorn P
 </tr>
 </table>
 
-## SSD packs in use
+## RAM packs
 
-The core has two slots for images of Psion SSD packs. The Psion can write to RAM packs. Refer to [SSD packs](#ssd-packs).
+The core has two slots for images of SSD packs. The Psion can format a RAM pack and write to it. Refer to [SSD packs](#ssd-packs).
 
 <table>
 <tr>
