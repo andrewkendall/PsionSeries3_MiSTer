@@ -167,11 +167,23 @@ The Series 3 first shows a list of languages. Press Enter to select English.
 This command gets a screenshot. For the Series 3, use the folder `Psion3`. For the Series 3mx, use `Psion3mx`.
 
 ```sh
-ssh root@MISTER_IP 'cd /media/fat/screenshots; a=$(ls -t Psion3a/*.png | head -1); echo screenshot > /dev/MiSTer_cmd
-  sleep 5; b=$(ls -t Psion3a/*.png | head -1); test "$a" != "$b" && cat "$b"' > screen.png
+ssh root@MISTER_IP python3 - Psion3a > screen.png <<'PY'
+import pathlib, sys, time
+folder = pathlib.Path("/media/fat/screenshots") / sys.argv[1]
+before = set(folder.glob("*.png"))
+pathlib.Path("/dev/MiSTer_cmd").write_text("screenshot\n")
+for _ in range(100):
+    time.sleep(0.1)
+    for path in set(folder.glob("*.png")) - before:
+        data = path.read_bytes()
+        if data.endswith(b"IEND\xaeB`\x82"):
+            sys.stdout.buffer.write(data)
+            sys.exit()
+sys.exit("There is no new screenshot")
+PY
 ```
 
-If the command fails, there is no new screenshot. Do it again.
+If the command shows an error, do it again.
 Open `screen.png` and make sure that it shows the System screen.
 If the screen stays blue, check the launcher and the name, folder and size of the ROM file.
 If the core menu (F12) has the entry **Machine**, its value must be **Auto/Launcher**.

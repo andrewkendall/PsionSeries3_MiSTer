@@ -222,9 +222,10 @@ If MiSTer cannot write to an image file, the pack is also read-only.
 All other images are RAM packs. The Psion can format a blank file of a supported size.
 To format a RAM pack:
 
-1. On the System screen, select *Format disk* from the *Disk* menu.
-2. Press Left or Right until **Disk** shows **A** or **B**. The dialog first shows **Internal**, which is the disk with your documents.
-3. Press Enter. Make sure that the question shows the correct disk, and then press Y.
+1. Press F12. Use **Mount SSD A** or **Mount SSD B** to mount the blank file.
+2. On the System screen, select *Format disk* from the *Disk* menu.
+3. Press Left or Right until **Disk** shows **A** or **B**. The dialog first shows **Internal**, which is the disk with your documents.
+4. Press Enter. Make sure that the question shows the correct disk. Then press the key for **Yes**, which is Y in English ROMs.
 
 To use a program from a pack, install it first:
 
