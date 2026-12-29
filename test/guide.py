@@ -11,6 +11,7 @@ opened them. Names come from the pictures themselves (menus.py).
 """
 import collections
 import concurrent.futures
+import functools
 import pathlib
 import re
 import shutil
@@ -22,6 +23,7 @@ import screen
 
 DOCS = psirun.HERE.parent / "docs"
 WORK = psirun.RESULTS / "guide" / "docs"
+lcd = functools.lru_cache(None)(screen.lcd)                   # each picture is decoded once
 MACHINE = {"psion3": "Series 3", "psion3s": "Series 3s", "pocketbk": "Pocket Book", "pocketbk2": "Pocket Book II",
            "psion3a": "Series 3a", "psion3a2": "Series 3a 2M", "psion3c": "Series 3c", "psion3mx": "Series 3mx"}
 LANGUAGE = {"eng": "English", "fra": "French", "fre": "French", "deu": "German", "esp": "Spanish", "ita": "Italian",
@@ -78,7 +80,7 @@ def page(source, tag):
                 missing.append(shot)
                 continue
             # A 240x80 screen caught while it changed: the two lines of one row differ.
-            if source == "hw" and v.image == "PsionClassic" and len(screen.lcd(picture)) != 80:
+            if source == "hw" and v.image == "PsionClassic" and len(lcd(picture)) != 80:
                 torn.append("%s/%s" % (tag, f.name.split(".")[0]))
             shots.setdefault(shot.split(".")[0], collections.OrderedDict()).setdefault(shot, picture)
     images = WORK / "screens" / tag
@@ -87,7 +89,7 @@ def page(source, tag):
     seen, count, out = {}, 0, ["# " + name(tag), ""]
 
     def picture(shot, path):
-        rows = screen.lcd(path)
+        rows = lcd(path)
         data = b"".join(rows)
         if data not in seen or shot == "system.home":          # the overview shows this one by name
             seen[data] = shot + ".png"
@@ -123,10 +125,14 @@ def page(source, tag):
                 title, items = menus.title(menu[0][1]), menus.read(menu[0][1])
                 if not title or not items or any(not i[0] or "\ufffd" in i[0] + i[1] for i in items):
                     closed.append("%s.m%d" % (app, n))
+                elif source == "hw":                         # the same menu as in MAME, whole and in its place
+                    twin = psirun.RESULTS / "mame" / menu[0][1].relative_to(psirun.RESULTS / "hw")
+                    if not twin.exists() or (menus.title(twin), menus.read(twin)) != (title, items):
+                        closed.append("%s.m%d" % (app, n))
                 if items and (title, items) in known:
                     continue                                 # the walk went round twice (Patience: other cards behind)
                 known.append((title, items))
-                closed += ["%s.m%d.i%d" % (app, n, i) for i in range(1, len(items) + 1) if i not in menu]
+                closed += ["%s.m%d.i%d" % (app, n, i) for i in sorted(set(menu) - {0} ^ set(range(1, len(items) + 1)))]
             else:
                 closed.append("%s.m%d" % (app, n))
             out += ["### %s: %s" % (heading(app, acorn), title or "menu %d" % n), ""]
@@ -194,7 +200,7 @@ def main():
     if source == "hw" and any(r[3] for r in results):
         raise SystemExit("pictures are missing")
     if source == "hw" and any(r[5] for r in results):
-        raise SystemExit("menu entries were not opened")
+        raise SystemExit("menus are not complete, or not those of the MAME run")
     torn = sorted({case for r in results for case in r[4]})
     if torn:
         raise SystemExit("half-drawn pictures; play again with psirun.py hw --again: " + " ".join(torn))

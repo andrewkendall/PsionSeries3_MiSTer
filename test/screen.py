@@ -29,19 +29,30 @@ def read_png(path):
     before = bytearray(stride)
     for y in range(height):
         mode, line = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
-        if mode:
+        if mode in (2, 4) and not any(line):        # the line above again
+            line = before
+        elif mode == 4:
+            a = c = [0] * step
+            for x in range(0, stride, step):
+                b, now = before[x:x + step], []
+                for i in range(step):
+                    p, q, r = a[i], b[i], c[i]
+                    da, db = q - r, p - r           # distances of the estimate a + b - c
+                    dc = abs(da + db)
+                    da, db = abs(da), abs(db)
+                    now.append((line[x + i] + (p if da <= db and da <= dc else q if db <= dc else r)) & 255)
+                line[x:x + step] = now
+                a, c = now, b
+        elif mode:
             for x in range(stride):
                 a = line[x - step] if x >= step else 0
-                b, c = before[x], before[x - step] if x >= step else 0
+                b = before[x]
                 if mode == 1:
                     p = a
                 elif mode == 2:
                     p = b
-                elif mode == 3:
-                    p = (a + b) >> 1
                 else:
-                    e = a + b - c
-                    p = min((abs(e - a), 0, a), (abs(e - b), 1, b), (abs(e - c), 2, c))[2]
+                    p = (a + b) >> 1
                 line[x] = (line[x] + p) & 255
         before = line
         if colour == 3:

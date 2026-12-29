@@ -15,7 +15,7 @@ local check says so and leaves those three out; on GitHub that is a failure.
 |---|---|
 | `lint` | Verilator lint of the three builds; every source file is in `files.qip` |
 | `v20` | The CPU against [recordings of a real NEC V20](https://github.com/SingleStepTests/v20): registers, defined flags, memory writes and I/O of the instructions in [`v20_opcodes.txt`](../sim/v20_opcodes.txt). `POLL`, `HLT` and the undefined opcodes have no recordings |
-| `v20irq` | The same instructions with an interrupt or NMI arriving at a random moment. Left out: `PUSHF`, `POPF`, `IRET`, `CLI`, `STI`, and cases where the handler would overwrite recorded memory |
+| `v20irq` | The same instructions with an interrupt or NMI arriving at a random moment. Left out: `PUSHF`, `POPF`, `IRET`, `CLI`, `STI`, everything that changes `SS`, and cases where the handler would overwrite recorded memory |
 | `v20trap` | The same instructions single-stepped; order of NMI, INT and single-step. Left out as well: software interrupts and loads of segment registers; `STI` is in |
 | `sdram` | Command spacing, refresh and read capture of the SDRAM controller at both clocks, over the range of chip and board delays |
 | `memtest`, `memreal`, `memrealmx` | The memory arbiter on a simple model and on the real controller with a pin-level chip |
