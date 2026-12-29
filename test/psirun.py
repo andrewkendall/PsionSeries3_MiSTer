@@ -183,7 +183,7 @@ def cmd_mame(args):
 class MiSTer:
     def __init__(self):
         self.host = os.environ.get("MISTER_HOST") or sys.exit("set MISTER_HOST (and MISTER_PASSWORD)")
-        self.env = {**os.environ, "SSHPASS": os.environ.get("MISTER_PASSWORD", "1")}
+        self.env = {**os.environ, "SSHPASS": os.environ.get("MISTER_PASSWORD") or sys.exit("set MISTER_PASSWORD")}
         self.opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR",
                      "-o", "PubkeyAuthentication=no", "-o", "ControlMaster=auto", "-o", "ControlPersist=120",
                      "-o", "ControlPath=/tmp/psirun-%C"]
@@ -256,7 +256,7 @@ def cmd_hw(args):
     m, failed = MiSTer(), []
     # A player outlives a lost connection: end it, or its pictures would pass for this run's.
     m.run("for p in $(ps ax | grep '[m]isterctl.py play' | awk '{{print $1}}'); do kill $p; done; sleep 1; "
-          "rm -rf {0}/out {0}/finished".format(REMOTE))
+          "rm -rf {0}/out {0}/finished {0}/started".format(REMOTE))
     for tag, files in step_files(args.case).items():
         rbf = Path(args.rbf) / (VERSIONS[tag].image + ".rbf")
         image = screen.sha256(rbf)
@@ -267,8 +267,9 @@ def cmd_hw(args):
         deploy(m, tag, rbf)
         m.put(files, REMOTE)
         names = " ".join("%s/%s" % (REMOTE, f.name) for f in files)
-        # The player keeps running if the connection drops.
-        m.run("rm -rf {0}/out; mkdir -p {0}/out; rm -f {0}/finished; (nohup python3 {0}/misterctl.py play {0}/out "
+        m.run("rm -rf {0}/out {0}/finished {0}/started; mkdir -p {0}/out".format(REMOTE))
+        # The player keeps running if the connection drops; a repeated command does not start a second one.
+        m.run("mkdir {0}/started 2>/dev/null || exit 0; (nohup python3 {0}/misterctl.py play {0}/out "
               "{0}/psiontest.mgl {1} > {0}/log 2>&1; echo $? > {0}/finished) > /dev/null 2>&1 &".format(REMOTE, names))
         print("%s: %d boots" % (tag, len(files)), flush=True)
         while not m.run("cat %s/finished 2>/dev/null" % REMOTE, check=False).strip():

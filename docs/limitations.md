@@ -11,4 +11,4 @@
 | 8080 mode | The V30's 8080 emulation (`BRKEM`) is not implemented. No Psion ROM uses it. |
 | Custom LCD sizes | A program that moves the grey plane of the screen beyond the first 32 KB of memory shows the wrong greys. The ROMs do not. |
 | SSD packs | 64 KB to 8 MB, a power of two. A pack should be ejected with its application closed, as on the machine. |
-| German Series 3c | No dump of this ROM is known. |
+| German Series 3c | Not tested: no copy of the ROM was available. |

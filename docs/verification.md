@@ -1,12 +1,15 @@
 # Verification
 
-Four kinds of evidence, from the smallest part to the whole machine. No ROM or
-ROM-derived data is in this repository; everything below except the first
-section needs your own ROM files.
+Four kinds of evidence, from the smallest part to the whole machine. There are no
+ROM files in this repository, only pictures of the screen and, for reading menus in
+them, the shapes of the letters. Everything below except the first section needs
+your own ROM files.
 
 ## 1. Simulation
 
-`sim/build.sh check` runs all of these. Nothing is built unless they pass.
+`sim/build.sh check` runs all of these; on GitHub nothing is built unless they pass.
+The three CPU benches need the recordings (`sim/fetch_v20_tests.sh`). Without them a
+local check says so and leaves those three out; on GitHub that is a failure.
 
 | Bench | What it checks |
 |---|---|
@@ -17,16 +20,22 @@ section needs your own ROM files.
 | `sdram` | Command spacing, refresh and read capture of the SDRAM controller at both clocks, over the range of chip and board delays |
 | `memtest`, `memreal`, `memrealmx` | The memory arbiter on a simple model and on the real controller with a pin-level chip |
 | `dma` | Restoring and saving `.sav` files and packs: missing, short, odd-sized and read-only files, replacement in mid-transfer |
-| `top` | The complete `Psion.sv` with MiSTer's side modelled: ROM and save loading, save on OSD close, packs, damaged ROM files, loss of PLL lock |
-| `asic` | Timers, interrupts, clock, sound FIFO and RAM decoding of ASIC1, ASIC2 and ASIC9 |
+| `top` | The complete `Psion.sv` with MiSTer's side modelled: ROM and save loading, *Save RAM to .sav*, packs written when the menu opens, damaged ROM files, loss of PLL lock |
+| `asic` | Timers, interrupts, clock, sound FIFO and RAM decoding of ASIC1 and ASIC9 |
 | `ssd`, `condor` | Packs and the 3c/3mx serial chip |
 | `keyboard`, `codec` | Key matrix, sound decoding and mixing |
 
 ## 2. Whole-machine simulation
 
-`sim/build.sh psion`, `psion3` and `psionmx` build the full machine with the
-memory controller and boot a real ROM to its System screen. An opcode the CPU
-does not know is counted; none of the seven machines executes one.
+`sim/build.sh psion`, `psion3` and `psionmx` build a simulator of the full machine
+with the memory controller. It runs a real ROM, given on its command line:
+
+```sh
+psion_sim --rom s3a_v3.22f_eng.bin --frames 600 --shot 599:screen.ppm
+```
+
+It prints how many opcodes the CPU did not know. None of the machines executes one
+on the way to its System screen.
 
 ## 3. MAME
 

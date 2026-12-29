@@ -2,7 +2,9 @@
 """Write docs/screens/ from the pictures of a test run.
 
   guide.py hw FOLDER                     all versions, played on the three .rbf in FOLDER
-  guide.py mame|explore [VERSION ...]    a preview
+  guide.py mame|explore [VERSION ...]    a preview, in the results folder
+
+docs/ changes only when a complete set of pictures of the released bitstreams is ready.
 
 One page per version, every application, menu and dialog in the order the test
 opened them. Names come from the pictures themselves (menus.py).
@@ -18,7 +20,8 @@ import menus
 import psirun
 import screen
 
-DOCS = psirun.HERE.parent / "docs" / "screens"
+DOCS = psirun.HERE.parent / "docs"
+WORK = psirun.RESULTS / "guide" / "docs"
 MACHINE = {"psion3": "Series 3", "psion3s": "Series 3s", "pocketbk": "Pocket Book", "pocketbk2": "Pocket Book II",
            "psion3a": "Series 3a", "psion3a2": "Series 3a 2M", "psion3c": "Series 3c", "psion3mx": "Series 3mx"}
 LANGUAGE = {"eng": "English", "fra": "French", "fre": "French", "deu": "German", "esp": "Spanish", "ita": "Italian",
@@ -38,8 +41,11 @@ HEADING = {"logo": "Starting up", "show": "With documents", "keys": "Keyboard an
 TESTS_ONLY = ("wake",)                                       # of no interest to a reader
 
 
-def heading(app):
-    return HEADING.get(app, app.capitalize())
+ACORN = {"system": "Desktop", "data": "Cards", "word": "Write", "agenda": "Schedule", "sheet": "Abacus"}
+
+
+def heading(app, acorn=False):
+    return HEADING.get(app) or (acorn and ACORN.get(app)) or app.capitalize()
 
 
 def name(tag):
@@ -62,7 +68,7 @@ def page(source, tag):
     order = {app: i for i, app in enumerate(v.apps)}
     files = sorted((psirun.STEPS / tag).glob("*.steps"),
                    key=lambda f: (order.get(f.name.split(".")[0], 99), int(f.name.split(".")[1])))
-    missing, torn = [], []
+    missing, torn, closed = [], [], []
     for f in files:
         if f.name.split(".")[0] in TESTS_ONLY:
             continue
@@ -75,7 +81,7 @@ def page(source, tag):
             if source == "hw" and v.image == "PsionClassic" and len(screen.lcd(picture)) != 80:
                 torn.append("%s/%s" % (tag, f.name.split(".")[0]))
             shots.setdefault(shot.split(".")[0], collections.OrderedDict()).setdefault(shot, picture)
-    images = DOCS / tag
+    images = WORK / "screens" / tag
     shutil.rmtree(images, ignore_errors=True)
     images.mkdir(parents=True)
     seen, count, out = {}, 0, ["# " + name(tag), ""]
@@ -98,10 +104,10 @@ def page(source, tag):
 
     apps = [a for a in ("logo",) if a in shots] + [a for a in v.apps if a in shots] + [a for a in shots if a not in v.apps and a != "logo"]
     out += ["ROM `%s`, bitstream `%s`. Back to [all systems](../applications.md)." % (v.rom, v.image), "",
-            " · ".join("[%s](#%s)" % (heading(a), heading(a).lower().replace(" ", "-")) for a in apps), ""]
+            " · ".join("[%s](#%s)" % (heading(a, acorn), heading(a, acorn).lower().replace(" ", "-")) for a in apps), ""]
     for app in apps:
-        out += ["## " + heading(app), ""]
-        by_menu, plain = collections.OrderedDict(), []
+        out += ["## " + heading(app, acorn), ""]
+        by_menu, plain, known = collections.OrderedDict(), [], []
         for shot, path in shots[app].items():
             m = re.fullmatch(r"\w+\.m(\d+)(?:\.i(\d+))?", shot)
             if m:
@@ -115,7 +121,11 @@ def page(source, tag):
             menu, items, title = by_menu[n], [], ""
             if 0 in menu:
                 title, items = menus.title(menu[0][1]), menus.read(menu[0][1])
-            out += ["### %s: %s" % (app.capitalize(), title or "menu %d" % n), ""]
+                if items and (title, items) in known:
+                    continue                                 # the walk went round twice (Patience: other cards behind)
+                known.append((title, items))
+                closed += ["%s.m%d.i%d" % (app, n, i) for i in range(1, len(items) + 1) if i not in menu]
+            out += ["### %s: %s" % (heading(app, acorn), title or "menu %d" % n), ""]
             cells = []
             for i in sorted(menu):
                 label = "" if i == 0 else items[i - 1][0] if i <= len(items) else "item %d" % i
@@ -123,13 +133,13 @@ def page(source, tag):
                 cells.append((text, "![%s](%s)" % (label or title, picture(*menu[i]))))
                 count += 1
             table(cells)
-    (DOCS / (tag + ".md")).write_text("\n".join(out))
-    return tag, count, len(seen), missing, torn
+    (WORK / "screens" / (tag + ".md")).write_text("\n".join(out))
+    return tag, count, len(seen), missing, torn, closed
 
 
 def overview(source, results):
-    """docs/applications.md: every system, and which has which application."""
-    tags = [t for t in psirun.VERSIONS if (DOCS / t / "system.home.png").exists()]
+    """applications.md: every system, and which has which application."""
+    tags = [t for t in psirun.VERSIONS if (WORK / "screens" / t / "system.home.png").exists()]
     every = []
     for t in tags:
         every += [a for a in psirun.VERSIONS[t].apps if a not in every]
@@ -147,9 +157,10 @@ def overview(source, results):
     for t in tags:
         have = psirun.VERSIONS[t].apps
         out.append("| [%s](screens/%s.md) | " % (name(t), t) + " | ".join(
-            "[●](screens/%s.md#%s)" % (t, a) if a in have else "" for a in every) + " |")
-    out += ["", "How to load each ROM: [models.md](models.md). Keys: [keyboard.md](keyboard.md).", ""]
-    (DOCS.parent / "applications.md").write_text("\n".join(out))
+            "[●](screens/%s.md#%s)" % (t, heading(a, t.startswith("pb")).lower()) if a in have else "" for a in every) + " |")
+    out += ["", "Acorn has its own names: Cards is Data, Write is Word, Schedule is Agenda, Abacus is Sheet.",
+            "", "How to load each ROM: [models.md](models.md). Keys: [keyboard.md](keyboard.md).", ""]
+    (WORK / "applications.md").write_text("\n".join(out))
 
 
 def check_played(folder):
@@ -170,19 +181,25 @@ def main():
         tags = sys.argv[2:] or list(psirun.VERSIONS)
     else:
         raise SystemExit(__doc__)
-    if len(tags) == len(psirun.VERSIONS):                     # nothing of an earlier run stays
-        shutil.rmtree(DOCS, ignore_errors=True)
+    shutil.rmtree(WORK, ignore_errors=True)                   # nothing of an earlier run stays
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         results = list(pool.map(page, [source] * len(tags), tags))
-    for tag, count, unique, missing, _ in results:
-        print("%-14s %4d screens, %4d different%s" % (tag, count, unique, ", missing: " + " ".join(missing) if missing else ""))
+    for tag, count, unique, missing, _, closed in results:
+        print("%-14s %4d screens, %4d different%s" % (tag, count, unique, ", missing: " + " ".join(missing) if missing else "")
+              + (", never opened: " + " ".join(closed) if closed else ""))
     if source == "hw" and any(r[3] for r in results):
         raise SystemExit("pictures are missing")
+    if source == "hw" and any(r[5] for r in results):
+        raise SystemExit("menu entries were not opened")
     torn = sorted({case for r in results for case in r[4]})
     if torn:
         raise SystemExit("half-drawn pictures; play again with psirun.py hw --again: " + " ".join(torn))
-    if len(tags) == len(psirun.VERSIONS):
-        overview(source, results)
+    overview(source, results)
+    print(WORK / "applications.md")
+    if source == "hw":
+        shutil.rmtree(DOCS / "screens", ignore_errors=True)
+        shutil.copytree(WORK / "screens", DOCS / "screens")
+        shutil.copy(WORK / "applications.md", DOCS)
 
 
 if __name__ == "__main__":

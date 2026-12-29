@@ -14,17 +14,19 @@ a PC keyboard does the same job. The Psion keys are:
 | Control | Left Ctrl |
 | Enter, Tab, Space, Shift, arrows | the same |
 
-| Application button | PC key |
-|---|---|
-| System | F1 |
-| Data | F2 |
-| Word | F3 |
-| Agenda | F4 |
-| Time | F5 |
-| World | F6 |
-| Calc | F7 |
-| Sheet | F8 |
-| Jotter (Series 3c, 3mx) | F9 |
+The application buttons, from left to right:
+
+| PC key | Series 3 | Series 3s, 3a, 3c, 3mx | Pocket Book | Pocket Book II |
+|---|---|---|---|---|
+| F1 | System | System | Desktop | Desktop |
+| F2 | Data | Data | Cards | Cards |
+| F3 | Word | Word | Write | Write |
+| F4 | Agenda | Agenda | Abacus | Schedule |
+| F5 | Time | Time | Time | Time |
+| F6 | World | World | Calc | World |
+| F7 | Calc | Calc | Spell | Calc |
+| F8 | Program | Sheet | | Abacus |
+| F9 | | Jotter (3c and 3mx) | | |
 
 F12 opens the MiSTer menu.
 

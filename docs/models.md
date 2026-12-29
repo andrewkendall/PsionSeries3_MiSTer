@@ -1,6 +1,6 @@
 # Models and firmware
 
-Every known ROM of the family except one runs on one of three bitstreams.
+Three bitstreams cover the family.
 
 | | `PsionClassic` | `Psion` | `PsionMX` |
 |---|---|---|---|
@@ -15,7 +15,8 @@ Every known ROM of the family except one runs on one of three bitstreams.
 ## ROM files
 
 ROMs are not included. The names are those of the MAME sets; the launchers
-expect them unchanged in the core's `games/` folder.
+expect them unchanged in the core's `games/` folder. Each version has a launcher in
+`releases/`.
 
 | Machine | Folder | File | Version | Size | CRC32 |
 |---|---|---|---|---:|---|
@@ -39,7 +40,9 @@ expect them unchanged in the core's `games/` folder.
 | Series 3mx | `Psion3mx` | `maple_v6.20f_fre.bin` | 6.20F French | 2097152 | `B4FC57F4` |
 
 `python3 test/verify_roms.py FOLDER` checks a folder against these sizes and
-checksums. The German Series 3c ROM (`oak_v5.23f_deu.bin`) has no known dump.
+checksums. The German Series 3c ROM (`oak_v5.23f_deu.bin`, 2097152 bytes, CRC32
+`3B53F7E8`) is known to MAME; no copy was available, so it is not tested. It should
+load like the English one.
 
 ### Series 3 version 1.77F
 

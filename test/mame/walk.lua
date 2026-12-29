@@ -37,6 +37,7 @@ local function pause(min,max) if min>0 then wait0(min) end local g,t=settle(max)
 local function menus(app,open)
   local base=pause(0)
   K("MENU"); local first=pause(0.3)
+  if diff(base,first)<THR then K("ESC") base=pause(0.5) K("MENU") first=pause(0.3) end   -- a dialog came with the application
   if diff(base,first)<THR then S(app..".nomenu","menu key does nothing"); return end
   -- the menu may reopen where it was left: find the bars by going round once
   local m={}

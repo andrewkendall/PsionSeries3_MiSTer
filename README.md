@@ -23,6 +23,9 @@ DE10-Nano with an SDRAM module of 32 MB or more, and a keyboard.
 
 ## Installation
 
+Unpack the zip of the [latest release](https://github.com/andrewkendall/PsionSeries3_MiSTer/releases/latest)
+onto the SD card, or copy the files yourself:
+
 | From `releases/` | To the SD card |
 |---|---|
 | `Psion_YYYYMMDD.rbf`, `PsionClassic_YYYYMMDD.rbf`, `PsionMX_YYYYMMDD.rbf` | `_Computer/` |
@@ -38,10 +41,10 @@ ROMs are not included. Put them in the folder of their machine:
 | `games/Psion3mx/` | Series 3mx |
 
 File names and checksums are in [docs/models.md](docs/models.md). Then start one of
-the **Psion** entries under **Computer**.
+the **Psion** entries under **Computer**; each one expects the ROM of its name.
 
 A ROM can also be loaded from the menu of the core. Series 3a ROMs are
-recognised by their size; for the other machines choose **Machine** as well.
+recognised by their size; for the other machines of a bitstream choose **Machine** as well.
 The core runs a ROM only when all of it has arrived.
 
 [`releases/MiSTer.ini-section.txt`](releases/MiSTer.ini-section.txt) has optional
@@ -75,7 +78,7 @@ other is a RAM pack; an empty file of the right size can be formatted by the Psi
 | Load ROM | `.rom`, `.bin`; also mounts its `.sav` |
 | Load machine profile | used by the launchers |
 | Mount SSD A, B | `.ssd`, `.bin`, `.rom` |
-| Machine | Auto, or one of the machines of this bitstream; changing it resets |
+| Machine | Auto, or one of the machines of this bitstream; changing it resets. `PsionMX` has only one and no such entry |
 | LCD Colour | Authentic, Paper White, Green, Amber |
 | LCD Grid | Off, Subtle, Medium, Strong |
 | Aspect Ratio | Original (3:1), Full Screen, two custom ones |
