@@ -13,7 +13,7 @@ also the guide in [docs/applications.md](../docs/applications.md).
 | `mame/play.lua` | plays a step file in MAME |
 | `screen.py` | compares pictures as LCD grey levels |
 | `menus.py`, `font.json` | read titles and entries from a picture of a menu |
-| `guide.py` | writes `docs/applications.md` and `docs/screens/`, only from a complete hardware run |
+| `guide.py` | writes `docs/applications.md` and `docs/screens/` from the hardware run: all versions, or those named |
 | `verify_roms.py`, `rom_manifest.json` | check ROM files |
 | `report_timing.tcl`, `check_timing.py` | timing report of a Quartus build, and whether it is complete and met |
 

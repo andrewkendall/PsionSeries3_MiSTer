@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Write docs/screens/ from the pictures of a test run.
 
-  guide.py hw FOLDER                     all versions, played on the three .rbf in FOLDER
+  guide.py hw FOLDER [VERSION ...]       played on the three .rbf in FOLDER; all versions, or these so far
   guide.py mame|explore [VERSION ...]    a preview, in the results folder
 
-docs/ changes only when a complete set of pictures of the released bitstreams is ready.
+docs/ changes only when the pictures of the released bitstreams are complete for every
+version asked for. It then holds these versions and no others.
 
 One page per version, every application, menu and dialog in the order the test
 opened them. Names come from the pictures themselves (menus.py).
@@ -154,8 +155,11 @@ def overview(source, results):
     for t in tags:
         every += [a for a in psirun.VERSIONS[t].apps if a not in every]
     total = sum(r[1] for r in results)
+    whole = len(tags) == len(psirun.VERSIONS)
     out = ["# Systems, applications and screens", "",
-           "Every ROM version the core runs, with every application, menu and dialog: %d screens," % total,
+           "%s, with every application, menu and dialog: %d screens," % (
+               "Every ROM version the core runs" if whole else
+               "%d of the %d ROM versions the core runs (the others follow)" % (len(tags), len(psirun.VERSIONS)), total),
            "%s with the keys in [`test/steps`](../test/steps)." % (
                "captured from the core on a MiSTer" if source == "hw" else "captured from MAME"),
            "Choose a system for its pages.", "", "| | |", "|---|---|"]
@@ -173,9 +177,10 @@ def overview(source, results):
     (WORK / "applications.md").write_text("\n".join(out))
 
 
-def check_played(folder):
+def check_played(folder, tags):
     """Every hardware picture must come from the bitstreams in this folder and from the steps as they are now."""
-    for tag, v in psirun.VERSIONS.items():
+    for tag in tags:
+        v = psirun.VERSIONS[tag]
         image = screen.sha256(pathlib.Path(folder) / (v.image + ".rbf"))
         for f in (psirun.STEPS / tag).glob("*.steps"):
             if psirun.played(tag, f) != [image, screen.sha256(f)]:
@@ -184,9 +189,11 @@ def check_played(folder):
 
 def main():
     source = sys.argv[1] if len(sys.argv) > 1 else ""
-    if source == "hw" and len(sys.argv) == 3:
-        check_played(sys.argv[2])
-        tags = list(psirun.VERSIONS)
+    if source == "hw" and len(sys.argv) > 2:
+        tags = [t for t in psirun.VERSIONS if t in sys.argv[3:] or not sys.argv[3:]]
+        if set(sys.argv[3:]) - set(tags):
+            raise SystemExit("unknown version: " + " ".join(sorted(set(sys.argv[3:]) - set(tags))))
+        check_played(sys.argv[2], tags)
     elif source in ("mame", "explore"):
         tags = sys.argv[2:] or list(psirun.VERSIONS)
     else:
