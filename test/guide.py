@@ -62,7 +62,7 @@ def page(source, tag):
     order = {app: i for i, app in enumerate(v.apps)}
     files = sorted((psirun.STEPS / tag).glob("*.steps"),
                    key=lambda f: (order.get(f.name.split(".")[0], 99), int(f.name.split(".")[1])))
-    missing = []
+    missing, torn = [], []
     for f in files:
         if f.name.split(".")[0] in TESTS_ONLY:
             continue
@@ -71,6 +71,9 @@ def page(source, tag):
             if not picture.exists():
                 missing.append(shot)
                 continue
+            # A 240x80 screen caught while it changed: the two lines of one row differ.
+            if source == "hw" and v.image == "PsionClassic" and len(screen.lcd(picture)) != 80:
+                torn.append("%s/%s" % (tag, f.name.split(".")[0]))
             shots.setdefault(shot.split(".")[0], collections.OrderedDict()).setdefault(shot, picture)
     images = DOCS / tag
     shutil.rmtree(images, ignore_errors=True)
@@ -121,7 +124,7 @@ def page(source, tag):
                 count += 1
             table(cells)
     (DOCS / (tag + ".md")).write_text("\n".join(out))
-    return tag, count, len(seen), missing
+    return tag, count, len(seen), missing, torn
 
 
 def overview(source, results):
@@ -171,10 +174,13 @@ def main():
         shutil.rmtree(DOCS, ignore_errors=True)
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         results = list(pool.map(page, [source] * len(tags), tags))
-    for tag, count, unique, missing in results:
+    for tag, count, unique, missing, _ in results:
         print("%-14s %4d screens, %4d different%s" % (tag, count, unique, ", missing: " + " ".join(missing) if missing else ""))
     if source == "hw" and any(r[3] for r in results):
         raise SystemExit("pictures are missing")
+    torn = sorted({case for r in results for case in r[4]})
+    if torn:
+        raise SystemExit("half-drawn pictures; play again with psirun.py hw --again: " + " ".join(torn))
     if len(tags) == len(psirun.VERSIONS):
         overview(source, results)
 
