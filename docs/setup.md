@@ -10,7 +10,7 @@ Replace `MISTER_IP` with the IP address of the MiSTer. The user name is `root`. 
 
 An AI assistant must get this information from the owner:
 
-* The IP address of the MiSTer, and the password if it is not `1`.
+* The IP address of the MiSTer. If the password is not `1`, the owner can enter it or set up an SSH key.
 * The location of the ROM files and the images of SSD packs. The owner must supply these files.
 * The machine and the software to install.
 
@@ -167,9 +167,11 @@ The Series 3 first shows a list of languages. Press Enter to select English.
 This command gets a screenshot. For the Series 3, use the folder `Psion3`. For the Series 3mx, use `Psion3mx`.
 
 ```sh
-ssh root@MISTER_IP 'cd /media/fat/screenshots; echo screenshot > /dev/MiSTer_cmd; sleep 3; cat "$(ls -t Psion3a/*.png | head -1)"' > screen.png
+ssh root@MISTER_IP 'cd /media/fat/screenshots; a=$(ls -t Psion3a/*.png | head -1); echo screenshot > /dev/MiSTer_cmd
+  sleep 5; b=$(ls -t Psion3a/*.png | head -1); test "$a" != "$b" && cat "$b"' > screen.png
 ```
 
+If the command fails, there is no new screenshot. Do it again.
 Open `screen.png` and make sure that it shows the System screen.
 If the screen stays blue, check the launcher and the name, folder and size of the ROM file.
 If the core menu (F12) has the entry **Machine**, its value must be **Auto/Launcher**.
@@ -190,7 +192,7 @@ Keep the pack in the slot while you use the program.
 
 ## 7. Save
 
-1. Close your documents. In most applications, press Left Alt + X.
+1. Close your documents. In most applications of an English ROM, press Left Alt + X.
 2. Press F12 and select **Save RAM to .sav**.
 3. Wait until the user and disk LEDs go off.
 

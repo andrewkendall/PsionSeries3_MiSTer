@@ -1,7 +1,7 @@
 # Screenshots by system and application
 
 This guide covers 14 of the 23 ROM versions that the core runs. Future updates will cover the remaining versions.
-The 4665 screenshots show every application, menu and dialog in these 14 versions.
+The 4665 screenshots show the applications, menus and dialogs that the tests open in these 14 versions.
 The tests captured the screenshots from the core on a MiSTer with the key presses in [`test/steps`](../test/steps).
 Select a system to see its pages.
 

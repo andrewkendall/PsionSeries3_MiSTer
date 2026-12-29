@@ -138,7 +138,7 @@ The core has two slots for images of SSD packs. The Psion can format a RAM pack 
 </tr>
 </table>
 
-The screenshots show the core running on a MiSTer. The [guide](docs/applications.md) shows each menu and dialog for the ROM versions it covers.
+The screenshots show the core running on a MiSTer. The [guide](docs/applications.md) shows the applications, menus and dialogs that the tests open.
 
 ## Documentation
 
@@ -184,8 +184,8 @@ Under **Computer**, start the **Psion** entry for your ROM.
 Each entry requires the ROM specified in its name.
 
 You can also load a ROM from the core menu. If the menu includes **Machine**, select the machine for the ROM first.
-Auto distinguishes only between the two sizes of Series 3a ROM.
-If you selected another machine, set **Machine** to Auto before you start a Series 3a.
+**Auto/Launcher** distinguishes only between the two sizes of Series 3a ROM.
+If you selected another machine, set **Machine** to **Auto/Launcher** before you start a Series 3a.
 Otherwise, the Series 3a starts with the RAM or chips of the other machine.
 The core runs the ROM only when loading is complete.
 
@@ -205,7 +205,7 @@ video settings.
 A Psion stores documents in battery-backed RAM.
 On MiSTer, you lose your documents if you exit the core before you save RAM.
 
-* Close your documents before you save RAM. In most applications, press Psion+X to close a document.
+* Close your documents before you save RAM. In most applications of an English ROM, press Psion+X to close a document.
 * Select **Save RAM to .sav** in the menu. The core writes the contents of RAM to `saves/<core>/<rom>.sav`.
   The core loads this file the next time you start the same ROM.
 * When the core loads a `.sav` file, the machine restarts as it does after a reset.
@@ -218,13 +218,18 @@ On MiSTer, you lose your documents if you exit the core before you save RAM.
 
 Slots A and B accept flat images. Supported sizes are 64 KB, 128 KB, 256 KB, 512 KB, 1 MB, 2 MB, 4 MB and 8 MB.
 The core treats an image that starts with the bytes `A5 F1` as a read-only Flash pack.
-It treats all other images as RAM packs. The Psion can format a blank file of a supported size.
-To format the file, select *Format disk* from the *Disk* menu on the System screen.
+If MiSTer cannot write to an image file, the pack is also read-only.
+All other images are RAM packs. The Psion can format a blank file of a supported size.
+To format a RAM pack:
+
+1. On the System screen, select *Format disk* from the *Disk* menu.
+2. Press Left or Right until **Disk** shows **A** or **B**. The dialog first shows **Internal**, which is the disk with your documents.
+3. Press Enter. Make sure that the question shows the correct disk, and then press Y.
 
 To use a program from a pack, install it first:
 
 1. Mount the image in slot A.
-2. On the System screen, press Psion+I.
+2. On the System screen, press Psion+I. This key is for English ROMs. For other languages, use the command in the menu.
 3. Press Down, and then press Left until **Disk** shows **A**.
 4. Press Up, and then use Left and Right to select the program.
 5. Press Enter. The icon of the program appears on the System screen.
@@ -236,10 +241,10 @@ Keep the pack in the slot while you use the program. The release does not includ
 
 | Entry | Values |
 |---|---|
-| Load ROM | The core loads a `.rom` or `.bin` file and mounts the corresponding `.sav` file. |
+| Load SIBO ROM, Load EPOC16 ROM or Load Series 3mx ROM | The core loads a `.rom` or `.bin` file and mounts the corresponding `.sav` file. |
 | Load machine profile | The launchers use this entry. |
 | Mount SSD A, B | `.ssd`, `.bin`, `.rom` |
-| Machine | Select Auto or a machine that this bitstream supports. A change to this setting resets the machine. `PsionMX` supports only one machine, so its menu has no **Machine** entry. |
+| Machine | Select **Auto/Launcher** or a machine that this bitstream supports. A change to this setting resets the machine. `PsionMX` supports only one machine, so its menu has no **Machine** entry. |
 | LCD Colour | Authentic, Paper White, Green, Amber |
 | LCD Grid | Off, Subtle, Medium, Strong |
 | Aspect Ratio | Original (3:1), Full Screen, two custom aspect ratios |

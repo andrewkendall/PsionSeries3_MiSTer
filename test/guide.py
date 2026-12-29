@@ -160,7 +160,7 @@ def overview(source, results):
            "This guide covers all %d ROM versions that the core runs." % len(tags) if whole else
            "This guide covers %d of the %d ROM versions that the core runs. Future updates will cover the remaining versions." % (
                len(tags), len(psirun.VERSIONS)),
-           "The %d screenshots show every application, menu and dialog in these %d versions." % (total, len(tags)),
+           "The %d screenshots show the applications, menus and dialogs that the tests open in these %d versions." % (total, len(tags)),
            "The tests captured the screenshots from %s with the key presses in [`test/steps`](../test/steps)." % (
                "the core on a MiSTer" if source == "hw" else "MAME"),
            "Select a system to see its pages.", "", "| | |", "|---|---|"]

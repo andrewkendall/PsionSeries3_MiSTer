@@ -47,13 +47,15 @@ It should load in the same way as the English ROM.
 ### Series 3 version 1.77F
 
 Psion supplied this version on two chips. The core loads a single 512 KB file.
-Use the following commands to create the file.
+In the machine, the first chip appears two times. Use these commands to create the file.
 
 ```sh
 ( cat 3504-3002-01_19-11-91v1.77f_eng.bin
-  head -c 131072 /dev/zero | LC_ALL=C tr '\0' '\377'
+  cat 3504-3002-01_19-11-91v1.77f_eng.bin
   cat 3504-3001-01_19-11-91v1.77f_eng.bin ) > s3_v1.77f_eng.bin
 ```
+
+The size of the file is 524288 bytes and its CRC32 is `E182042D`.
 
 ## Differences between the machines
 

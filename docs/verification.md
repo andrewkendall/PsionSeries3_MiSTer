@@ -31,7 +31,7 @@ Use `sim/build.sh psion`, `sim/build.sh psion3` or `sim/build.sh psionmx` to bui
 The simulator includes the memory controller. Specify a real ROM on the command line.
 
 ```sh
-psion_sim --rom oak_v5.20f_eng.bin --profile 3c --frames 2400 --shot 2399:screen.ppm
+"${PSION_BUILD_DIR:-/tmp/psionbuild}/sim/obj_psion/psion_sim" --rom oak_v5.20f_eng.bin --profile 3c --frames 2400 --shot 2399:screen.ppm
 ```
 
 The `psion` profiles are `3a`, `3a2`, `pb2` and `3c`. The `psionmx` profile is `3mx`.
