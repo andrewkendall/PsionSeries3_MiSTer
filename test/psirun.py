@@ -254,12 +254,16 @@ def played(tag, f):
 
 def cmd_hw(args):
     m, failed = MiSTer(), []
+    # A player outlives a lost connection: end it, or its pictures would pass for this run's.
+    m.run("for p in $(ps ax | grep '[m]isterctl.py play' | awk '{{print $1}}'); do kill $p; done; sleep 1; "
+          "rm -rf {0}/out {0}/finished".format(REMOTE))
     for tag, files in step_files(args.case).items():
         rbf = Path(args.rbf) / (VERSIONS[tag].image + ".rbf")
         image = screen.sha256(rbf)
         files = [f for f in files if args.again or played(tag, f) != [image, screen.sha256(f)]]
         if not files:
             continue
+        hashes = {f: screen.sha256(f) for f in files}         # as sent, whatever happens to them later
         deploy(m, tag, rbf)
         m.put(files, REMOTE)
         names = " ".join("%s/%s" % (REMOTE, f.name) for f in files)
@@ -276,7 +280,7 @@ def cmd_hw(args):
         m.run("rm -f %s/*.steps /media/fat/saves/%s/psiontest*" % (REMOTE, VERSIONS[tag].core))
         for f in files:
             if (RESULTS / "hw" / tag / f.stem / "done").exists():
-                (RESULTS / "hw" / tag / f.stem / "played").write_text(image + " " + screen.sha256(f))
+                (RESULTS / "hw" / tag / f.stem / "played").write_text(image + " " + hashes[f])
             else:
                 failed.append("%s/%s" % (tag, f.stem))
         if status.split("\n")[0] != "0" and not failed:

@@ -26,6 +26,7 @@ def main():
     if "Timing requirements not met" in text:
         problems.append("Quartus: Timing requirements not met")
     if len(re.findall(r"Info: Quartus Prime (?:TimeQuest )?Timing Analyzer was successful\. 0 errors", text)) != 1 \
+            or text.count("Timing Analyzer report for") != 1 \
             or text.count("Info: Running Quartus Prime TimeQuest Timing Analyzer") != 1:
         problems.append("not one finished analysis")
     for k in KINDS:

@@ -23,7 +23,7 @@ export MISTER_HOST=... MISTER_PASSWORD=...
 python3 test/psirun.py hw --rbf output_files      # all versions; or name some: s3a-340-eng 's3c-*/word'
 python3 test/psirun.py mame
 python3 test/psirun.py compare
-python3 test/guide.py
+python3 test/guide.py hw output_files
 python3 test/psirun.py tidy
 ```
 

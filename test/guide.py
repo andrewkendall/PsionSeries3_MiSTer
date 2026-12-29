@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Write docs/screens/ from the pictures of a test run.
 
-  guide.py [hw|mame|explore] [VERSION ...]
+  guide.py hw FOLDER                     all versions, played on the three .rbf in FOLDER
+  guide.py mame|explore [VERSION ...]    a preview
 
 One page per version, every application, menu and dialog in the order the test
 opened them. Names come from the pictures themselves (menus.py).
 """
 import collections
 import concurrent.futures
+import pathlib
 import re
 import shutil
 import sys
@@ -147,31 +149,33 @@ def overview(source, results):
     (DOCS.parent / "applications.md").write_text("\n".join(out))
 
 
-def one_image(tags):
-    """The hardware pictures must all come from the same three bitstreams."""
-    images = collections.defaultdict(set)
-    for tag in tags:
+def check_played(folder):
+    """Every hardware picture must come from the bitstreams in this folder and from the steps as they are now."""
+    for tag, v in psirun.VERSIONS.items():
+        image = screen.sha256(pathlib.Path(folder) / (v.image + ".rbf"))
         for f in (psirun.STEPS / tag).glob("*.steps"):
-            played = psirun.played(tag, f)
-            if len(played) != 2 or played[1] != screen.sha256(f):
-                raise SystemExit("not played, or not with these steps: %s/%s" % (tag, f.stem))
-            images[psirun.VERSIONS[tag].image].add(played[0])
-    for name, hashes in images.items():
-        print(name, " ".join(hashes))
-        if len(hashes) > 1:
-            raise SystemExit("pictures of more than one %s bitstream" % name)
+            if psirun.played(tag, f) != [image, screen.sha256(f)]:
+                raise SystemExit("not played on this bitstream with these steps: %s/%s" % (tag, f.stem))
 
 
 def main():
-    source = sys.argv[1] if len(sys.argv) > 1 else "hw"
-    tags = sys.argv[2:] or [t for t in psirun.VERSIONS if (psirun.RESULTS / source / t).exists()]
-    if source == "hw":
-        one_image(tags)
+    source = sys.argv[1] if len(sys.argv) > 1 else ""
+    if source == "hw" and len(sys.argv) == 3:
+        check_played(sys.argv[2])
+        tags = list(psirun.VERSIONS)
+    elif source in ("mame", "explore"):
+        tags = sys.argv[2:] or list(psirun.VERSIONS)
+    else:
+        raise SystemExit(__doc__)
+    if len(tags) == len(psirun.VERSIONS):                     # nothing of an earlier run stays
+        shutil.rmtree(DOCS, ignore_errors=True)
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         results = list(pool.map(page, [source] * len(tags), tags))
-        for tag, count, unique, missing in results:
-            print("%-14s %4d screens, %4d different%s" % (tag, count, unique, ", missing: " + " ".join(missing) if missing else ""))
-    if not sys.argv[2:]:
+    for tag, count, unique, missing in results:
+        print("%-14s %4d screens, %4d different%s" % (tag, count, unique, ", missing: " + " ".join(missing) if missing else ""))
+    if source == "hw" and any(r[3] for r in results):
+        raise SystemExit("pictures are missing")
+    if len(tags) == len(psirun.VERSIONS):
         overview(source, results)
 
 
