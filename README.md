@@ -1,30 +1,125 @@
-# [Psion Series 3](https://en.wikipedia.org/wiki/Psion_Series_3) for [MiSTer Platform](https://github.com/MiSTer-devel/Main_MiSTer/wiki)
+<h1 align="center">Psion Series 3 for MiSTer</h1>
 
-FPGA implementation of the Psion Series 3 family of pocket computers: Series 3
-(1991), 3s, 3a, 3c and 3mx, and the Acorn Pocket Book and Pocket Book II. It runs
-the original EPOC16 ROMs.
+<p align="center"><a href="docs/applications.md"><img src="docs/images/s3mx-616-eng-logo-screen.png" width="100%" alt="Start-up screen of the Psion Series 3mx"></a></p>
 
-<!-- pictures: added from the hardware test run -->
+<p align="center">
+This is an FPGA core for the <a href="https://github.com/MiSTer-devel/Main_MiSTer/wiki">MiSTer Platform</a>.<br>
+It operates as a <a href="https://en.wikipedia.org/wiki/Psion_Series_3">Psion Series 3</a> pocket computer and uses the original EPOC16 ROMs.
+</p>
+
+<p align="center"><b><a href="docs/applications.md">Screenshots</a></b> · <a href="#installation">Installation</a> ·
+<a href="docs/models.md">ROMs</a> · <a href="docs/keyboard.md">Keyboard</a> · <a href="docs/limitations.md">Limitations</a></p>
+
+<p align="center">The first release is not available yet. The tests are not complete.</p>
+
+## Models
+
+The core supports the Series 3, 3s, 3a, 3c and 3mx. It also supports the Acorn Pocket Book and Acorn Pocket Book II.
+
+<table>
+<tr>
+<td align="center"><a href="docs/screens/s3-191-eng.md"><img src="docs/images/s3-191-eng-system-home.png" width="400" alt="Series 3, 1991"></a><br><b>Series 3</b>, 1991</td>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3s-191-eng-system-home.png" width="400" alt="Series 3s"></a><br><b>Series 3s</b></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/screens/s3a-340-eng.md"><img src="docs/images/s3a-340-eng-logo-screen.png" width="400" alt="Series 3a, 1993"></a><br><b>Series 3a</b>, 1993</td>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-logo-screen.png" width="400" alt="Series 3c, 1996"></a><br><b>Series 3c</b>, 1996</td>
+</tr>
+<tr>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3mx-616-eng-system-home.png" width="400" alt="Series 3mx, 1998"></a><br><b>Series 3mx</b>, 1998</td>
+<td align="center"><a href="docs/screens/s3a-343-rus.md"><img src="docs/images/s3a-343-rus-logo-screen.png" width="400" alt="Series 3a, Russian"></a><br><b>Series 3a</b>, Russian</td>
+</tr>
+<tr>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/pb-191-acn-logo-screen.png" width="400" alt="Acorn Pocket Book"></a><br><b>Acorn Pocket Book</b></td>
+<td align="center"><a href="docs/screens/pb2-130-acn.md"><img src="docs/images/pb2-130-acn-logo-screen.png" width="400" alt="Acorn Pocket Book II"></a><br><b>Acorn Pocket Book II</b></td>
+</tr>
+</table>
+
+## Operation
+
+<table>
+<tr>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3mx-616-eng-system-home.png" width="400" alt="1. Use the arrow keys to select an application"></a><br><b>1.</b> Use the arrow keys to select an application</td>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3mx-616-eng-word-screen.png" width="400" alt="2. Press Enter to open it"></a><br><b>2.</b> Press Enter to open it</td>
+</tr>
+<tr>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3mx-616-eng-word-m1.png" width="400" alt="3. Press the Menu key to see the commands"></a><br><b>3.</b> Press the Menu key to see the commands</td>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3mx-616-eng-system-help.png" width="400" alt="4. Press the Help key to see the help text"></a><br><b>4.</b> Press the Help key to see the help text</td>
+</tr>
+</table>
+
+## Applications
+
+<table>
+<tr>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-show-week.png" width="400" alt="Agenda, week view"></a><br><b>Agenda</b>, week view</td>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-show-year.png" width="400" alt="Agenda, year view"></a><br><b>Agenda</b>, year view</td>
+</tr>
+<tr>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-show-graph.png" width="400" alt="Sheet, graph view"></a><br><b>Sheet</b>, graph view</td>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-world-screen.png" width="400" alt="World"></a><br><b>World</b></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-time-screen.png" width="400" alt="Time"></a><br><b>Time</b></td>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-show-jotter.png" width="400" alt="Jotter"></a><br><b>Jotter</b></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-calc-screen.png" width="400" alt="Calc"></a><br><b>Calc</b></td>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-files-screen.png" width="400" alt="Files"></a><br><b>Files</b></td>
+</tr>
+<tr>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-patience-screen.png" width="400" alt="Patience"></a><br><b>Patience</b></td>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-program-screen.png" width="400" alt="Program, OPL editor"></a><br><b>Program</b>, OPL editor</td>
+</tr>
+</table>
+
+## SSD packs in use
+
+The core has two slots for images of Psion SSD packs. The Psion can write to RAM packs. Refer to [SSD packs](#ssd-packs).
+
+<table>
+<tr>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-pack-format.png" width="400" alt="Format a blank image in slot A"></a><br>Format a blank image in slot A</td>
+<td align="center"><a href="docs/screens/s3c-520-eng.md"><img src="docs/images/s3c-520-eng-pack-open.png" width="400" alt="Open a document from the pack"></a><br>Open a document from the pack</td>
+</tr>
+</table>
+
+## Languages
+
+<table>
+<tr>
+<td align="center"><a href="docs/screens/s3-191-eng.md"><img src="docs/images/s3-191-eng-system-home.png" width="260" alt="English"></a><br>English</td>
+<td align="center"><a href="docs/screens/s3-191-fra.md"><img src="docs/images/s3-191-fra-system-home.png" width="260" alt="Français"></a><br>Français</td>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3-191-deu-system-home.png" width="260" alt="Deutsch"></a><br>Deutsch</td>
+</tr>
+<tr>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3-191-esp-system-home.png" width="260" alt="Español"></a><br>Español</td>
+<td align="center"><a href="docs/applications.md"><img src="docs/images/s3-180-ita-system-home.png" width="260" alt="Italiano"></a><br>Italiano</td>
+<td align="center"><a href="docs/screens/s3a-343-rus.md"><img src="docs/images/s3a-343-rus-system-home.png" width="260" alt="Русский"></a><br>Русский</td>
+</tr>
+</table>
+
+The screenshots show the core running on a MiSTer. The [guide](docs/applications.md) shows each menu and dialog for the ROM versions it covers.
 
 ## Documentation
 
 | | |
 |---|---|
-| [Every system, application and screen](docs/applications.md) | pictures from the hardware test run |
-| [Models and firmware](docs/models.md) | ROM files, versions, differences |
-| [Keyboard](docs/keyboard.md) | Psion keys on a PC keyboard, other languages |
+| [Screenshots by system and application](docs/applications.md) | images from the hardware tests |
+| [Models and firmware](docs/models.md) | ROM files, firmware versions and differences between models |
+| [Keyboard](docs/keyboard.md) | PC equivalents of Psion keys and differences between languages |
 | [Limitations](docs/limitations.md) | what is not implemented |
-| [Verification](docs/verification.md) | how it was tested, and the results |
+| [Verification](docs/verification.md) | test methods and results |
 | [Credits](CREDITS.md) | sources and licences |
 
 ## Hardware
 
-DE10-Nano with an SDRAM module of 32 MB or more, and a keyboard.
+Use a DE10-Nano, a keyboard and an SDRAM module with a capacity of at least 32 MB.
 
 ## Installation
 
-Unpack the zip of the [latest release](https://github.com/andrewkendall/PsionSeries3_MiSTer/releases/latest)
-onto the SD card, or copy the files yourself:
+Extract the ZIP file for the [latest release](https://github.com/andrewkendall/PsionSeries3_MiSTer/releases/latest)
+to the SD card. Alternatively, copy the files and folder to the locations in the table.
 
 | From `releases/` | To the SD card |
 |---|---|
@@ -32,7 +127,7 @@ onto the SD card, or copy the files yourself:
 | `*.mgl` | `_Computer/` |
 | `../profiles/` (the folder) | `games/Psion3/`, `games/Psion3a/` and `games/Psion3mx/` |
 
-ROMs are not included. Put them in the folder of their machine:
+The release does not include ROMs. Copy each ROM to the folder for its machine.
 
 | Folder | Machines |
 |---|---|
@@ -40,64 +135,66 @@ ROMs are not included. Put them in the folder of their machine:
 | `games/Psion3a/` | Series 3a, Pocket Book II, Series 3c |
 | `games/Psion3mx/` | Series 3mx |
 
-File names and checksums are in [docs/models.md](docs/models.md). Then start one of
-the **Psion** entries under **Computer**; each one expects the ROM of its name.
+[docs/models.md](docs/models.md) lists the file names and checksums.
+Under **Computer**, start the **Psion** entry for your ROM.
+Each entry requires the ROM specified in its name.
 
-A ROM can also be loaded from the menu of the core. Choose its **Machine** first:
-Auto tells the two sizes of Series 3a ROM apart, and nothing else. After another
-machine set it back to Auto, or a Series 3a starts with the RAM or chips of the other one.
-The core runs a ROM only when all of it has arrived.
+You can also load a ROM from the core menu. If the menu includes **Machine**, select the machine for the ROM first.
+Auto distinguishes only between the two sizes of Series 3a ROM.
+If you selected another machine, set **Machine** to Auto before you start a Series 3a.
+Otherwise, the Series 3a starts with the RAM or chips of the other machine.
+The core runs the ROM only when loading is complete.
 
-Until the Psion's own screen appears, the picture is one plain colour:
+The display shows a single colour until the Psion screen appears.
 
 | Colour | Meaning |
 |---|---|
-| Blue | No ROM has been loaded. Normal for a few seconds after the start; if it stays, the ROM is missing, has another name or is not complete |
-| Grey | The machine is held in reset while a file loads |
-| Red | The clock of the core has not started. This is a fault |
+| Blue | No ROM is loaded. A blue screen is normal for a few seconds after startup. If the screen stays blue, the ROM file is missing, has a different name or is incomplete. |
+| Grey | The core holds the machine in reset while a file loads. |
+| Red | The core clock did not start. This indicates a fault. |
 
 [`releases/MiSTer.ini-section.txt`](releases/MiSTer.ini-section.txt) has optional
 video settings.
 
 ## Saving
 
-A Psion keeps its documents in battery-backed RAM. On MiSTer:
+A Psion stores documents in battery-backed RAM.
+On MiSTer, you lose your documents if you exit the core before you save RAM.
 
-* **Save RAM to .sav** in the menu writes the RAM to `saves/<core>/<rom>.sav`. It
-  is loaded again the next time this ROM starts. Documents are lost if you do not
-  save before you leave the core.
-* Close your documents before you save (Psion+X in most applications). Loading a
-  `.sav` restarts the machine like a reset: files come back, open applications do
-  not.
-* Without a `.sav` the machine starts as new.
-* SSD images are written by themselves, a moment after the Psion changes them
-  and at once when the menu opens. The user and disk LEDs are lit until that is done.
+* Close your documents before you save RAM. In most applications, press Psion+X to close a document.
+* Select **Save RAM to .sav** in the menu. The core writes the contents of RAM to `saves/<core>/<rom>.sav`.
+  The core loads this file the next time you start the same ROM.
+* When the core loads a `.sav` file, the machine restarts as it does after a reset.
+  The core restores the files. Applications that were open do not reopen.
+* Without a `.sav` file, the machine starts as it does on first use.
+* The core writes SSD images automatically shortly after the Psion changes them.
+  It writes them immediately when the menu opens. The user and disk LEDs stay on until the write is complete.
 
 ## SSD packs
 
-Slots A and B take flat images of 64 KB, 128 KB, 256 KB, 512 KB, 1, 2, 4 or 8 MB.
-An image that starts with the bytes `A5 F1` is a Flash pack and is read-only. Any
-other is a RAM pack; an empty file of the right size can be formatted by the Psion with
-*Format disk* in the *Disk* menu of the System screen.
+Slots A and B accept flat images. Supported sizes are 64 KB, 128 KB, 256 KB, 512 KB, 1 MB, 2 MB, 4 MB and 8 MB.
+The core treats an image that starts with the bytes `A5 F1` as a read-only Flash pack.
+It treats all other images as RAM packs. The Psion can format a blank file of a supported size.
+To format the file, select *Format disk* from the *Disk* menu on the System screen.
 
 ## Menu
 
 | Entry | Values |
 |---|---|
-| Load ROM | `.rom`, `.bin`; also mounts its `.sav` |
-| Load machine profile | used by the launchers |
+| Load ROM | The core loads a `.rom` or `.bin` file and mounts the corresponding `.sav` file. |
+| Load machine profile | The launchers use this entry. |
 | Mount SSD A, B | `.ssd`, `.bin`, `.rom` |
-| Machine | Auto, or one of the machines of this bitstream; changing it resets. `PsionMX` has only one and no such entry |
+| Machine | Select Auto or a machine that this bitstream supports. A change to this setting resets the machine. `PsionMX` supports only one machine, so its menu has no **Machine** entry. |
 | LCD Colour | Authentic, Paper White, Green, Amber |
 | LCD Grid | Off, Subtle, Medium, Strong |
-| Aspect Ratio | Original (3:1), Full Screen, two custom ones |
+| Aspect Ratio | Original (3:1), Full Screen, two custom aspect ratios |
 | Scanlines | Off, On |
-| Save RAM to .sav | see above |
-| Reset | restarts the machine; the RAM is kept |
+| Save RAM to .sav | See [Saving](#saving). |
+| Reset | The machine restarts and retains the contents of RAM. |
 
 ## Building
 
-Quartus 17.0.2, one project for each bitstream:
+Use Quartus 17.0.2 to build the project for each bitstream.
 
 ```sh
 quartus_sh --flow compile Psion
@@ -105,9 +202,9 @@ quartus_sh --flow compile PsionClassic
 quartus_sh --flow compile PsionMX
 ```
 
-`.github/workflows/build.yml` does the same on GitHub, after running
-`sim/build.sh check`. See [docs/verification.md](docs/verification.md).
+On GitHub, `.github/workflows/build.yml` runs `sim/build.sh check` before it builds the same three projects.
+See [docs/verification.md](docs/verification.md).
 
 ## Licence
 
-GPL-3.0. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md).
+GNU General Public License, version 3 or later. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md).
