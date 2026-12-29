@@ -12,3 +12,4 @@
 | Custom LCD sizes | The screen shows incorrect greys if a program moves the grey plane beyond the first 32 KB of memory. The ROMs do not move the grey plane beyond this limit. |
 | SSD packs | The pack size must be a power of two from 64 KB to 8 MB. As on the original machine, close the application that uses the pack before you eject the pack. |
 | German Series 3c | The tests did not include the German Series 3c ROM because no copy was available. |
+| Battery date | The battery screen of the Series 3a and Pocket Book II can show that the battery was inserted on 01/01/1980. This has no effect on operation. |

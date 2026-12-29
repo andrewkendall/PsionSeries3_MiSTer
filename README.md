@@ -177,6 +177,17 @@ The core treats an image that starts with the bytes `A5 F1` as a read-only Flash
 It treats all other images as RAM packs. The Psion can format a blank file of a supported size.
 To format the file, select *Format disk* from the *Disk* menu on the System screen.
 
+To use a program from a pack, install it first:
+
+1. Mount the image in slot A.
+2. On the System screen, press Psion+I.
+3. Press Down, and then press Left until **Disk** shows **A**.
+4. Press Up, and then use Left and Right to select the program.
+5. Press Enter. The icon of the program appears on the System screen.
+6. Press Enter to open the program.
+
+Keep the pack in the slot while you use the program. The release does not include images of packs.
+
 ## Menu
 
 | Entry | Values |
