@@ -70,9 +70,7 @@ The release files come from commit dbd01c0. These tests used the release files o
 
 * The [setup procedure](setup.md), with the ZIP file of the release
 * The start of each launcher
-* Scrabble and Chess 3a on SSD packs
-
-The tests of the other programs on SSD packs used the build before the correction.
+* All 23 programs on SSD packs
 
 ## Timing
 
