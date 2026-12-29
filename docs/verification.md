@@ -71,6 +71,8 @@ The release files come from commit dbd01c0. These tests used the release files o
 * The [setup procedure](setup.md), with the ZIP file of the release
 * The start of each launcher
 * All 23 programs on SSD packs
+* The selection of an SSD pack from the core menu after the Psion started
+* All tests of Series 3 version 1.77F, with the ROM image from [models.md](models.md#series-3-version-177f)
 
 ## Timing
 
