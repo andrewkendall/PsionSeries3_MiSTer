@@ -101,8 +101,9 @@ initial begin
 
 	// Protection works on the bus word and comes before the ROM/RAM choice
 	ww(16'h0018, 16'h0100); ww(16'h0016, 16'h01FF); wb(16'h0014, 8'h00, 0);
-	la = 20'h01001; #1 is({ok9, ok1}, 2'b00, "odd byte of the lower bound");
-	la = 20'h01002; #1 is({ok9, ok1}, 2'b11, "first writable word");
+	la = 20'h00FFF; #1 is({ok9, ok1}, 2'b00, "below the lower bound");
+	la = 20'h01000; #1 is({ok9, ok1}, 2'b11, "first word of the process");
+	la = 20'h01001; #1 is({ok9, ok1}, 2'b11, "second byte of the process");
 	la = 20'h01FFF; #1 is({ok9, ok1}, 2'b11, "last writable byte");
 	la = 20'h02000; #1 is({ok9, ok1}, 2'b00, "above the upper bound");
 	is(nmi9, 0, "no trap yet"); store(20'hF0000); is(nmi9, 1, "store to ROM traps");

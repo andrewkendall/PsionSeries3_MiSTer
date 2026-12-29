@@ -176,12 +176,14 @@ assign cpu_ram_hit = ~cpu_isrom && ~ram_slot[1] &&
 assign cpu_ram_off = ram_bank_base + {1'b0, ram_bank_off};
 
 // Protection (a9.cpp:499-509): checked on the TRANSLATED address of the bus
-// word; writable iff lower < pa <= upper when enabled, 16-byte granularity.
+// word; writable iff lower <= pa <= upper when enabled, 16-byte granularity.
+// The first word of a process is inside: EPOC16 keeps a marker there to find
+// stray writes, and Scrabble writes to it (MAME has lower < pa and traps).
 // It comes before the RAM/ROM choice, so a stray write to ROM is caught too.
 wire [23:0] prot_pa = {cpu_pa[23:1], 1'b0};
 wire [23:0] prot_upper = {4'd0, prot_upper_raw, 4'hF};
 wire [23:0] prot_lower = {4'd0, prot_lower_raw, 4'h0};
-assign cpu_wr_allowed = !prot_on || (prot_pa > prot_lower && prot_pa <= prot_upper);
+assign cpu_wr_allowed = !prot_on || (prot_pa >= prot_lower && prot_pa <= prot_upper);
 
 // ------------------------------------------------------------- IO access strobes
 // The CPU holds rden/wren high for several clocks per byte and switches the

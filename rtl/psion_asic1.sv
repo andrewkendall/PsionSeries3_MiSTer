@@ -53,10 +53,12 @@ assign lcd_size    = lcd_size_r;
 assign lcd_control = lcd_control_r;
 assign nmi = status[8] | status[9] | addr_trap;
 
+// The bounds include the first word of a process: EPOC16 keeps a marker there to
+// find stray writes, and Scrabble writes to it (MAME traps that write).
 wire [19:0] prot_lower = {prot_lower_raw,4'h0};
 wire [19:0] prot_upper = {prot_upper_raw,4'hF};
 wire [19:0] prot_pa = {cpu_addr[19:1],1'b0};   // the bus word, as the ASIC sees it
-assign cpu_wr_allowed = !prot_on || (prot_pa > prot_lower && prot_pa <= prot_upper);
+assign cpu_wr_allowed = !prot_on || (prot_pa >= prot_lower && prot_pa <= prot_upper);
 
 reg rden_1, wren_1;
 reg [15:0] addr_1;
