@@ -1,7 +1,7 @@
 # Keyboard
 
-Letters, digits and punctuation are positional: the key in the same place on
-a PC keyboard does the same job. The Psion keys are:
+For letters, digits and punctuation, press the PC key in the same position as the Psion key.
+The table shows the PC keys that correspond to the Psion keys.
 
 | Psion key | PC key |
 |---|---|
@@ -14,7 +14,7 @@ a PC keyboard does the same job. The Psion keys are:
 | Control | Left Ctrl |
 | Enter, Tab, Space, Shift, arrows | the same |
 
-The application buttons, from left to right:
+The table lists each machine's application buttons in order from left to right.
 
 | PC key | Series 3 | Series 3s, 3a, 3c, 3mx | Pocket Book | Pocket Book II |
 |---|---|---|---|---|
@@ -30,8 +30,8 @@ The application buttons, from left to right:
 
 F12 opens the MiSTer menu.
 
-The menus show the Psion key as `⌣`: *Save as* `⌣A` in Word is Left Alt + A, and
-`Shift⌣Z` is Shift + Left Alt + Z.
+The menus use `⌣` for the Psion key. In Word, the shortcut for *Save as* is `⌣A`.
+Press Left Alt + A for `⌣A`. Press Shift + Left Alt + Z for `Shift⌣Z`.
 
 | Combination | Effect |
 |---|---|
@@ -40,8 +40,8 @@ The menus show the Psion key as `⌣`: *Save as* `⌣A` in Word is Left Alt + A,
 | Psion + 1 | off |
 | Esc or an application button | on |
 
-An application button also opens its application if it is held for a moment; the
-firmware looks at the keyboard a tenth of a second after it wakes.
+When you wake the Psion with an application button, hold the button briefly to open its application.
+The firmware checks the keyboard 0.1 seconds after the Psion wakes.
 
 ## Punctuation, UK models
 
@@ -57,13 +57,14 @@ firmware looks at the keyboard a tenth of a second after it wakes.
 
 ## Other languages
 
-The ROM decides what each key types, whatever is printed on your keyboard.
-Measured with the ROMs in [models.md](models.md), by the UK name of the PC key:
+The ROM determines which character each key produces, regardless of the label on the key.
+The table shows the results of tests with the ROMs in [models.md](models.md).
+It uses the UK names for the PC keys.
 
 | ROM | Differences from the UK models |
 |---|---|
 | Italian, US, Dutch | none |
-| French | AZERTY letters: `A`/`Q` and `Z`/`W` exchanged, `m` on `;` and `,` on `M`. `.` is Shift + `,`, `/` is Shift + `.`, `*` is Shift + `-`. Digits with Shift |
-| German | `Y`/`Z` exchanged. `*` on `/`, `/` on `=` |
-| Spanish | `*` is Shift + `=`, `/` is Shift + `7` |
+| French | The AZERTY layout interchanges `A` with `Q` and `Z` with `W`. Press `;` for `m`. Press `M` for `,`.<br>Press Shift + `,` for `.`. Press Shift + `.` for `/`. Press Shift + `-` for `*`.<br>Use Shift with the digit keys to type digits. |
+| German | The ROM interchanges `Y` and `Z`. Press `/` for `*`. Press `=` for `/`. |
+| Spanish | Press Shift + `=` for `*`. Press Shift + `7` for `/`. |
 | Russian | Cyrillic letters |

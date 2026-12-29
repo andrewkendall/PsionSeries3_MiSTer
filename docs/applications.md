@@ -1,8 +1,9 @@
-# Systems, applications and screens
+# Screenshots by system and application
 
-14 of the 23 ROM versions the core runs (the others follow), with every application, menu and dialog: 4665 screens,
-captured from the core on a MiSTer with the keys in [`test/steps`](../test/steps).
-Choose a system for its pages.
+This guide covers 14 of the 23 ROM versions that the core runs. Future updates will cover the remaining versions.
+The 4665 screenshots show every application, menu and dialog in these 14 versions.
+The tests captured the screenshots from the core on a MiSTer with the key presses in [`test/steps`](../test/steps).
+Select a system to see its pages.
 
 | | |
 |---|---|
@@ -33,6 +34,11 @@ Choose a system for its pages.
 | [Pocket Book II, 1.30F Acorn](screens/pb2-130-acn.md) | [●](screens/pb2-130-acn.md#desktop) | [●](screens/pb2-130-acn.md#cards) | [●](screens/pb2-130-acn.md#write) | [●](screens/pb2-130-acn.md#schedule) | [●](screens/pb2-130-acn.md#time) | [●](screens/pb2-130-acn.md#world) | [●](screens/pb2-130-acn.md#calc) | [●](screens/pb2-130-acn.md#program) | [●](screens/pb2-130-acn.md#abacus) | [●](screens/pb2-130-acn.md#record) | [●](screens/pb2-130-acn.md#spell) |  | [●](screens/pb2-130-acn.md#plotter) |  |  |  |
 | [Series 3c, 5.20F English](screens/s3c-520-eng.md) | [●](screens/s3c-520-eng.md#system) | [●](screens/s3c-520-eng.md#data) | [●](screens/s3c-520-eng.md#word) | [●](screens/s3c-520-eng.md#agenda) | [●](screens/s3c-520-eng.md#time) | [●](screens/s3c-520-eng.md#world) | [●](screens/s3c-520-eng.md#calc) | [●](screens/s3c-520-eng.md#program) | [●](screens/s3c-520-eng.md#sheet) |  | [●](screens/s3c-520-eng.md#spell) | [●](screens/s3c-520-eng.md#patience) |  | [●](screens/s3c-520-eng.md#jotter) | [●](screens/s3c-520-eng.md#files) | [●](screens/s3c-520-eng.md#sound) |
 
-Acorn has its own names: Cards is Data, Write is Word, Schedule is Agenda, Abacus is Sheet.
+| Psion application | Acorn name |
+|---|---|
+| Data | Cards |
+| Word | Write |
+| Agenda | Schedule |
+| Sheet | Abacus |
 
-How to load each ROM: [models.md](models.md). Keys: [keyboard.md](keyboard.md).
+See [models.md](models.md) for instructions on how to load each ROM. See [keyboard.md](keyboard.md) for the keys.

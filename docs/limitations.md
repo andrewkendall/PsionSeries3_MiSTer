@@ -2,13 +2,13 @@
 
 | Area | Status |
 |---|---|
-| Saving RAM | The battery RAM is written to the `.sav` only when **Save RAM to .sav** is chosen. SSD images are written by themselves. |
-| Microphone | Recording works, and records silence. |
-| Serial and infrared | The port of the Series 3c is present but nothing is connected to it; that of the 3mx is not implemented. Remote Link does not connect. |
-| Telephone dialling, Series 3 | The tone generator of the original Series 3 is not implemented. Later models dial through the sound codec. |
-| Clock, Series 3 generation | Series 3, 3s and Pocket Book start with the firmware's default date. The later models start with MiSTer's time. |
-| Processor speed | The clock rates are those of the machines, but the CPU core needs fewer clocks for many instructions than a V30H. Calculation and drawing are faster than on the original; clock, alarms, sound and everything else that runs on the timers is not. |
-| 8080 mode | The V30's 8080 emulation (`BRKEM`) is not implemented. No Psion ROM uses it. |
-| Custom LCD sizes | A program that moves the grey plane of the screen beyond the first 32 KB of memory shows the wrong greys. The ROMs do not. |
-| SSD packs | 64 KB to 8 MB, a power of two. A pack should be ejected with its application closed, as on the machine. |
-| German Series 3c | Not tested: no copy of the ROM was available. |
+| Saving RAM | The core writes the contents of battery-backed RAM to the `.sav` file only when you select **Save RAM to .sav**. It writes SSD images automatically. |
+| Microphone | The recording function works. Each recording contains only silence. |
+| Serial and infrared | The core implements the Series 3c port. Nothing is connected to it. The core does not implement the 3mx port. Remote Link does not connect. |
+| Telephone dialling, Series 3 | The core does not implement the tone generator for the original Series 3. Later models use the sound codec to dial. |
+| Clock, Series 3 generation | The Series 3, 3s and Pocket Book start with the default date from the firmware. Later models start with MiSTer's time. |
+| Processor speed | The core uses the same clock rates as the original machines. For many instructions, the CPU core uses fewer clock cycles than a V30H. Calculations and drawing are faster than on the original machines. Functions that use timers do not run faster. These include the clock, alarms and sound. |
+| 8080 mode | The core does not implement the V30's 8080 emulation (`BRKEM`). No Psion ROM uses it. |
+| Custom LCD sizes | The screen shows incorrect greys if a program moves the grey plane beyond the first 32 KB of memory. The ROMs do not move the grey plane beyond this limit. |
+| SSD packs | The pack size must be a power of two from 64 KB to 8 MB. As on the original machine, close the application that uses the pack before you eject the pack. |
+| German Series 3c | The tests did not include the German Series 3c ROM because no copy was available. |

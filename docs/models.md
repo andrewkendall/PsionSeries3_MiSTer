@@ -1,6 +1,6 @@
 # Models and firmware
 
-Three bitstreams cover the family.
+The table lists the machines and hardware specifications for each of the three bitstreams.
 
 | | `PsionClassic` | `Psion` | `PsionMX` |
 |---|---|---|---|
@@ -14,9 +14,9 @@ Three bitstreams cover the family.
 
 ## ROM files
 
-ROMs are not included. The names are those of the MAME sets; the launchers
-expect them unchanged in the core's `games/` folder. Each version has a launcher in
-`releases/`.
+The repository does not include ROMs. The ROM files have the same names as in the MAME sets.
+The launchers require these exact file names in the core's `games/` folder.
+The `releases/` folder contains a launcher for each version.
 
 | Machine | Folder | File | Version | Size | CRC32 |
 |---|---|---|---|---:|---|
@@ -39,14 +39,15 @@ expect them unchanged in the core's `games/` folder. Each version has a launcher
 | Series 3mx | `Psion3mx` | `maple_v6.17f_nl.bin` | 6.17F Dutch | 2097152 | `900752C8` |
 | Series 3mx | `Psion3mx` | `maple_v6.20f_fre.bin` | 6.20F French | 2097152 | `B4FC57F4` |
 
-`python3 test/verify_roms.py FOLDER` checks a folder against these sizes and
-checksums. The German Series 3c ROM (`oak_v5.23f_deu.bin`, 2097152 bytes, CRC32
-`3B53F7E8`) is known to MAME; no copy was available, so it is not tested. It should
-load like the English one.
+`python3 test/verify_roms.py FOLDER` compares file sizes and checksums in a folder with the values in the table.
+MAME lists the German Series 3c ROM (`oak_v5.23f_deu.bin`, 2097152 bytes, CRC32 `3B53F7E8`).
+The tests did not include this ROM because no copy was available.
+It should load in the same way as the English ROM.
 
 ### Series 3 version 1.77F
 
-This version shipped on two chips. The core loads one 512 KB file, made like this:
+Psion supplied this version on two chips. The core loads a single 512 KB file.
+Use the following commands to create the file.
 
 ```sh
 ( cat 3504-3002-01_19-11-91v1.77f_eng.bin
@@ -56,11 +57,12 @@ This version shipped on two chips. The core loads one 512 KB file, made like thi
 
 ## Differences between the machines
 
-* **Series 3** (1991), **Series 3s** and Acorn **Pocket Book** (1992) use a V30H with
-  ASIC1 for the display, memory and timers and ASIC2 for the keyboard and packs.
-  The multi-language ROMs ask for a language at the first start.
-* **Series 3a** (1993) and Acorn **Pocket Book II** move everything into ASIC9:
-  paged memory, two-plane display and digital sound. Later ones have 2 MB ROMs
-  with Spell and Patience built in, in the English versions.
-* **Series 3c** (1996) adds the Condor serial chip, Jotter and a new system screen.
-* **Series 3mx** (1998) is a 3c with a processor nearly four times as fast.
+* The **Series 3** (1991), **Series 3s** and Acorn **Pocket Book** (1992) use a V30H processor.
+  They use ASIC1 for the display, memory and timers. They use ASIC2 for the keyboard and packs.
+  ROMs with multiple languages prompt you to select a language on first use.
+* The **Series 3a** (1993) and Acorn **Pocket Book II** use ASIC9 for the display, memory, timers, keyboard and packs.
+  ASIC9 supports paged memory, a two-plane display and digital sound.
+  Later models have 2 MB ROMs. The English 2 MB ROMs include Spell. In the Series 3a, 3c and 3mx, they also include Patience.
+* The **Series 3c** (1996) adds the Condor serial chip, Jotter and a new system screen.
+* The **Series 3mx** (1998) is a version of the Series 3c.
+  Its processor is nearly four times as fast as the Series 3c processor.

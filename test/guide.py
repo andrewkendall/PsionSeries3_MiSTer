@@ -156,13 +156,14 @@ def overview(source, results):
         every += [a for a in psirun.VERSIONS[t].apps if a not in every]
     total = sum(r[1] for r in results)
     whole = len(tags) == len(psirun.VERSIONS)
-    out = ["# Systems, applications and screens", "",
-           "%s, with every application, menu and dialog: %d screens," % (
-               "Every ROM version the core runs" if whole else
-               "%d of the %d ROM versions the core runs (the others follow)" % (len(tags), len(psirun.VERSIONS)), total),
-           "%s with the keys in [`test/steps`](../test/steps)." % (
-               "captured from the core on a MiSTer" if source == "hw" else "captured from MAME"),
-           "Choose a system for its pages.", "", "| | |", "|---|---|"]
+    out = ["# Screenshots by system and application", "",
+           "This guide covers all %d ROM versions that the core runs." % len(tags) if whole else
+           "This guide covers %d of the %d ROM versions that the core runs. Future updates will cover the remaining versions." % (
+               len(tags), len(psirun.VERSIONS)),
+           "The %d screenshots show every application, menu and dialog in these %d versions." % (total, len(tags)),
+           "The tests captured the screenshots from %s with the key presses in [`test/steps`](../test/steps)." % (
+               "the core on a MiSTer" if source == "hw" else "MAME"),
+           "Select a system to see its pages.", "", "| | |", "|---|---|"]
     cells = ["[![%s](screens/%s/system.home.png)](screens/%s.md)<br>[%s](screens/%s.md)" % (name(t), t, t, name(t), t)
              for t in tags]
     out += ["| %s | %s |" % (a, b) for a, b in zip(cells[::2], cells[1::2] + [""])]
@@ -172,8 +173,8 @@ def overview(source, results):
         have = psirun.VERSIONS[t].apps
         out.append("| [%s](screens/%s.md) | " % (name(t), t) + " | ".join(
             "[●](screens/%s.md#%s)" % (t, heading(a, t.startswith("pb")).lower()) if a in have else "" for a in every) + " |")
-    out += ["", "Acorn has its own names: Cards is Data, Write is Word, Schedule is Agenda, Abacus is Sheet.",
-            "", "How to load each ROM: [models.md](models.md). Keys: [keyboard.md](keyboard.md).", ""]
+    out += ["", "| Psion application | Acorn name |", "|---|---|"] + ["| %s | %s |" % (a.capitalize(), ACORN[a]) for a in ("data", "word", "agenda", "sheet")]
+    out += ["", "See [models.md](models.md) for instructions on how to load each ROM. See [keyboard.md](keyboard.md) for the keys.", ""]
     (WORK / "applications.md").write_text("\n".join(out))
 
 
