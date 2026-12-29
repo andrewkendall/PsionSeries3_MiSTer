@@ -22,7 +22,6 @@ import argparse
 import collections
 import concurrent.futures
 import fnmatch
-import json
 import os
 import shlex
 import shutil
@@ -247,13 +246,20 @@ def cmd_tidy(_args):
     print("MiSTer tidied")
 
 
+def played(tag, f):
+    """What a finished hardware case was played with: sha256 of the bitstream and of the steps."""
+    folder = RESULTS / "hw" / tag / f.stem
+    return (folder / "played").read_text().split() if (folder / "done").exists() and (folder / "played").exists() else []
+
+
 def cmd_hw(args):
-    m = MiSTer()
+    m, failed = MiSTer(), []
     for tag, files in step_files(args.case).items():
-        files = [f for f in files if args.again or not (RESULTS / "hw" / tag / f.stem / "done").exists()]
+        rbf = Path(args.rbf) / (VERSIONS[tag].image + ".rbf")
+        image = screen.sha256(rbf)
+        files = [f for f in files if args.again or played(tag, f) != [image, screen.sha256(f)]]
         if not files:
             continue
-        rbf = Path(args.rbf) / (VERSIONS[tag].image + ".rbf")
         deploy(m, tag, rbf)
         m.put(files, REMOTE)
         names = " ".join("%s/%s" % (REMOTE, f.name) for f in files)
@@ -268,9 +274,16 @@ def cmd_hw(args):
             shutil.rmtree(RESULTS / "hw" / tag / f.stem, ignore_errors=True)
         m.fetch(REMOTE + "/out", RESULTS / "hw" / tag)
         m.run("rm -f %s/*.steps /media/fat/saves/%s/psiontest*" % (REMOTE, VERSIONS[tag].core))
-        (RESULTS / "hw" / tag / "build.json").write_text(json.dumps(
-            {"rbf": rbf.name, "sha256": screen.sha256(rbf), "status": status}))
+        for f in files:
+            if (RESULTS / "hw" / tag / f.stem / "done").exists():
+                (RESULTS / "hw" / tag / f.stem / "played").write_text(image + " " + screen.sha256(f))
+            else:
+                failed.append("%s/%s" % (tag, f.stem))
+        if status.split("\n")[0] != "0" and not failed:
+            failed.append(tag)
         print("%s: player finished %s" % (tag, status), flush=True)
+    if failed:
+        raise SystemExit("not finished: " + " ".join(failed))
 
 
 def pack_files(image):

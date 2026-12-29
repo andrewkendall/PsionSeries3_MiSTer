@@ -147,9 +147,26 @@ def overview(source, results):
     (DOCS.parent / "applications.md").write_text("\n".join(out))
 
 
+def one_image(tags):
+    """The hardware pictures must all come from the same three bitstreams."""
+    images = collections.defaultdict(set)
+    for tag in tags:
+        for f in (psirun.STEPS / tag).glob("*.steps"):
+            played = psirun.played(tag, f)
+            if len(played) != 2 or played[1] != screen.sha256(f):
+                raise SystemExit("not played, or not with these steps: %s/%s" % (tag, f.stem))
+            images[psirun.VERSIONS[tag].image].add(played[0])
+    for name, hashes in images.items():
+        print(name, " ".join(hashes))
+        if len(hashes) > 1:
+            raise SystemExit("pictures of more than one %s bitstream" % name)
+
+
 def main():
     source = sys.argv[1] if len(sys.argv) > 1 else "hw"
     tags = sys.argv[2:] or [t for t in psirun.VERSIONS if (psirun.RESULTS / source / t).exists()]
+    if source == "hw":
+        one_image(tags)
     with concurrent.futures.ProcessPoolExecutor(4) as pool:
         results = list(pool.map(page, [source] * len(tags), tags))
         for tag, count, unique, missing in results:

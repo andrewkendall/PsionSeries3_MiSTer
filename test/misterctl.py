@@ -22,6 +22,8 @@ SHOTS = "/media/fat/screenshots"
 # MiSTer's input polling.
 # 0.14 s: after waking, the firmware reads the keyboard only 0.12 s later.
 SCALE, KEY_DOWN, KEY_UP = 1.25, 0.14, 0.13
+# Seconds from load_core to the machine's reset: the bitstream, then the ROM.
+LOAD, LOAD_MB = 3.5, 2.5
 
 KEY = {
     "ESC": 1, "MINUS": 12, "EQUAL": 13, "DEL": 14, "TAB": 15, "ENTER": 28,
@@ -75,6 +77,11 @@ def command(text):
         stream.write(text + "\n")
 
 
+def games():
+    """The folder of the machine under test."""
+    return os.path.dirname(max(glob.glob("/media/fat/games/Psion3*/psiontest.pro"), key=os.path.getmtime))
+
+
 def shots():
     return set(glob.glob(SHOTS + "/*/*.png"))
 
@@ -96,47 +103,59 @@ def take_shot(destination):
     raise RuntimeError("no screenshot appeared for " + destination)
 
 
+def play_case(keyboard, outdir, launcher, path):
+    case = os.path.join(outdir, os.path.basename(path).rsplit(".", 1)[0])
+    os.makedirs(case, exist_ok=True)
+    pack = ""
+    if os.path.basename(path).startswith("pack."):      # starts with a blank RAM pack
+        pack = games() + "/psiontest_a.ssd"
+        with open(pack, "wb") as stream:
+            stream.write(bytes(128 * 1024))
+    start = launcher.replace(".mgl", "_pack.mgl") if pack else launcher
+    command("load_core " + start)
+    with open(case + "/start", "w") as stream:
+        stream.write("%d\n" % time.time())
+    logo = os.path.basename(path).startswith("logo.")   # shows for a few seconds: wait exactly
+    if logo:
+        time.sleep(LOAD + LOAD_MB * os.path.getsize(games() + "/psiontest.bin") / 2**20)
+    tokens = open(path).read().split()
+    for i, token in enumerate(tokens):
+        if token[0] == "~":
+            # No longer than MAME right before a picture: messages vanish.
+            now = tokens[i + 1:i + 2] and tokens[i + 1][0] == "@" and float(token[1:]) < 10
+            time.sleep(float(token[1:]) * (1 if now or logo else SCALE))
+        elif token[0] == "@":
+            take_shot("%s/%s.png" % (case, token[1:]))
+        elif token == "!reload":
+            command("load_core " + start)
+        else:
+            keyboard.chord(token.split("+"))
+    if pack:
+        time.sleep(3)      # the core writes changed blocks half a second later
+        shutil.copy(pack, case + "/pack.ssd")
+    open(case + "/done", "w").close()
+
+
 def play(outdir, launcher, files):
+    failed = 0
     had = set(glob.glob(SHOTS + "/*"))
     keyboard = Keyboard()
     try:
         for path in files:
-            case = os.path.join(outdir, os.path.basename(path).rsplit(".", 1)[0])
-            os.makedirs(case, exist_ok=True)
-            pack = ""
-            if os.path.basename(path).startswith("pack."):      # starts with a blank RAM pack
-                games = max(glob.glob("/media/fat/games/Psion3*/psiontest.pro"), key=os.path.getmtime)
-                pack = os.path.join(os.path.dirname(games), "psiontest_a.ssd")
-                with open(pack, "wb") as stream:
-                    stream.write(bytes(128 * 1024))
-            start = launcher.replace(".mgl", "_pack.mgl") if pack else launcher
-            command("load_core " + start)
-            with open(case + "/start", "w") as stream:
-                stream.write("%d\n" % time.time())
-            tokens = open(path).read().split()
-            for i, token in enumerate(tokens):
-                if token[0] == "~":
-                    # No longer than MAME right before a picture: messages vanish.
-                    now = tokens[i + 1:i + 2] and tokens[i + 1][0] == "@" and float(token[1:]) < 10
-                    time.sleep(float(token[1:]) * (1 if now else SCALE))
-                elif token[0] == "@":
-                    take_shot("%s/%s.png" % (case, token[1:]))
-                elif token == "!reload":
-                    command("load_core " + start)
-                else:
-                    keyboard.chord(token.split("+"))
-            if pack:
-                time.sleep(3)      # the core writes changed blocks half a second later
-                shutil.copy(pack, case + "/pack.ssd")
-            open(case + "/done", "w").close()
+            try:
+                play_case(keyboard, outdir, launcher, path)
+            except Exception as error:         # the others still count; psirun plays this one again
+                print(path, error)
+                failed = 1
     finally:
         keyboard.close()
         for path in set(glob.glob(SHOTS + "/*")) - had:   # folders this run made
             if not os.listdir(path):
                 os.rmdir(path)
+    return failed
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 5 or sys.argv[1] != "play":
         raise SystemExit(__doc__)
-    play(sys.argv[2], sys.argv[3], sys.argv[4:])
+    raise SystemExit(play(sys.argv[2], sys.argv[3], sys.argv[4:]))
