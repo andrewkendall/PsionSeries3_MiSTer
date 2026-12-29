@@ -67,4 +67,4 @@ The size of the file is 524288 bytes and its CRC32 is `E182042D`.
   Later models have 2 MB ROMs. The English 2 MB ROMs include Spell. In the Series 3a, 3c and 3mx, they also include Patience.
 * The **Series 3c** (1996) adds the Condor serial chip, Jotter and a new system screen.
 * The **Series 3mx** (1998) is a version of the Series 3c.
-  Its processor is nearly four times as fast as the Series 3c processor.
+  The processor clock of the original machine is nearly four times as fast as that of the Series 3c. The core does not reach this speed. See [Limitations](limitations.md).

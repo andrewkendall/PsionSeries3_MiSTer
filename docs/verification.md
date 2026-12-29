@@ -74,6 +74,56 @@ The release files come from commit dbd01c0. These tests used the release files o
 * The selection of an SSD pack from the core menu after the Psion started
 * All tests of Series 3 version 1.77F, with the ROM image from [models.md](models.md#series-3-version-177f)
 
+## Processor speed
+
+This OPL program counts loops for 10 seconds. The first loop does arithmetic. The second loop also draws a filled rectangle.
+We ran it on the release files on a MiSTer and in MAME 0.289.
+
+```
+PROC x:
+local n,m,k%,s%
+k%=0
+s%=second
+do
+if second<>s%
+s%=second
+k%=k%+1
+if k%=1
+n=0
+endif
+endif
+n=n+1
+until k%=11
+m=n
+k%=0
+s%=second
+do
+if second<>s%
+s%=second
+k%=k%+1
+if k%=1
+n=0
+endif
+endif
+gat 9,9
+gfill 200,60,2
+n=n+1
+until k%=11
+cls
+print m,n
+get
+ENDP
+```
+
+| Machine | Arithmetic, core | Arithmetic, MAME | Drawing, core | Drawing, MAME | Core compared with MAME |
+|---|--:|--:|--:|--:|---|
+| Series 3, 1.91F English | 2837 | 2107 | 459 | 326 | 135% and 141% |
+| Series 3a, 3.22F English | 3793 | 4464 | 604 | 671 | 85% and 90% |
+| Series 3c, 5.20F English | 3792 | 4508 | 599 | 667 | 84% and 90% |
+| Series 3mx, 6.16F English | 6343 | 16385 | 979 | 2425 | 39% and 40% |
+
+MAME does not model every delay of the original machines. If you have an original machine, you can run the program and open an issue with your result.
+
 ## Timing
 
 The build fails if any path misses its timing requirements in any corner.
